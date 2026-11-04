@@ -244,16 +244,29 @@
     if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
   }
 
+  function getTrackSource(filePath) {
+    return new URL(filePath, window.location.href).toString();
+  }
+
   function loadTrack(index, autoplay) {
     current = index;
-    audio.src = tracks[index].file;
+    const source = getTrackSource(tracks[index].file);
+    audio.src = source;
+    audio.load();
     audio.volume = +volSlider.value;
     trackTitle.textContent = tracks[index].name.toUpperCase();
     progress.value = 0;
     curTime.textContent = '0:00';
     durTime.textContent = '0:00';
     updateTracklistActive();
-    if (autoplay) { audio.play(); setPlaying(true); }
+    if (autoplay) {
+      const startPlayback = audio.play();
+      if (startPlayback && typeof startPlayback.then === 'function') {
+        startPlayback.then(() => setPlaying(true)).catch(() => setPlaying(false));
+      } else {
+        setPlaying(true);
+      }
+    }
   }
 
   function setPlaying(playing) {
@@ -277,8 +290,17 @@
   loadTrack(0, false);
 
   playBtn.addEventListener('click', () => {
-    if (audio.paused) { audio.play(); setPlaying(true); }
-    else              { audio.pause(); setPlaying(false); }
+    if (audio.paused) {
+      const playback = audio.play();
+      if (playback && typeof playback.then === 'function') {
+        playback.then(() => setPlaying(true)).catch(() => setPlaying(false));
+      } else {
+        setPlaying(true);
+      }
+    } else {
+      audio.pause();
+      setPlaying(false);
+    }
   });
   nextBtn.addEventListener('click', playNext);
   prevBtn.addEventListener('click', playPrev);
@@ -299,6 +321,9 @@
   });
   audio.addEventListener('loadedmetadata', () => {
     durTime.textContent = fmt(audio.duration);
+  });
+  audio.addEventListener('error', () => {
+    setPlaying(false);
   });
   audio.addEventListener('ended', () => { if (!repeated) playNext(); });
 
