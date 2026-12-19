@@ -5,22 +5,25 @@ on:
 permissions:
   contents: read
 jobs:
-  capture:
+  optimize:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    strategy:
-      matrix:
-        site: [moneta-d4t, influead, rashal-dev, mashrahighschool, recipt-studio]
     steps:
-      - name: Capture public project homepages
-        run: |
-          npm install --no-save --prefix "$RUNNER_TEMP" sharp@0.34.5
-          cd "$RUNNER_TEMP"
-          for site in ${{ matrix.site }}; do
-            timeout 35 google-chrome --headless --disable-gpu --hide-scrollbars --window-size=1360,900 --virtual-time-budget=4500 --screenshot="$site.png" "https://$site.pages.dev/" 2>/dev/null || continue
-            node -e "require('sharp')('$site.png').webp({quality:78}).toFile('$site.webp')"
-            echo "CAPTURE-$site"
-            base64 -w 4000 "$site.webp"
-            echo
-            echo "END-$site"
-          done
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          npm install --prefix "$RUNNER_TEMP" sharp@0.34.5
+          NODE_PATH="$RUNNER_TEMP/node_modules" node <<'NODE'
+          const sharp = require('sharp')
+          async function save(id, img) {
+            const data = await img.greyscale().webp({quality:82}).toBuffer()
+            console.log('CAPTURE-'+id)
+            console.log(data.toString('base64').match(/.{1,4000}/g).join('\n'))
+            console.log('END-'+id)
+          }
+          ;(async () => {
+            await save('portrait',sharp('rashal hr main].png').resize({width:1680,withoutEnlargement:true}))
+            await save('graph',sharp('images/moneta.webp').extract({left:26,top:588,width:647,height:280}))
+            await save('paper',sharp('images/receipt.webp').extract({left:821,top:413,width:388,height:407}).rotate(-18,{background:'#bcbcbc'}).linear(3,-510))
+          })()
+          NODE
