@@ -77,8 +77,12 @@
     external.href = 'https://music.youtube.com/' +
       (item.video ? 'watch?v=' + item.video : 'playlist?list=' + item.list);
     status.textContent = 'Connecting to YouTube…';
-    const failed = () => {
-      if (current === generation) status.textContent = 'Can’t play here. Try YouTube Music or My collection.';
+    const failed = event => {
+      if (current !== generation) return;
+      console.warn('YouTube player error', event.data);
+      status.textContent = [101, 150].includes(event.data)
+        ? 'Embedding disabled. Open this track on YouTube Music.'
+        : 'Can’t play here. Try YouTube Music or My collection.';
     };
     try {
       const YT = await loadApi();
@@ -108,7 +112,22 @@
         }
       });
       screen.scrollIntoView({block: 'nearest'});
-    } catch { failed(); }
+    } catch {
+      if (current !== generation || !dialog.open || online.hidden) return;
+      // The plain embed can still work when a browser blocks the JS API.
+      const frame = document.createElement('iframe');
+      const url = new URL('https://www.youtube.com/embed/' + (item.video || 'videoseries'));
+      if (item.list) url.searchParams.set('list', item.list);
+      url.searchParams.set('playsinline', '1');
+      frame.title = 'YouTube — ' + item.title;
+      frame.allowFullscreen = true;
+      frame.allow = 'encrypted-media; picture-in-picture';
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.src = url.href;
+      screen.replaceChildren(frame);
+      screen.hidden = false;
+      status.textContent = 'If playback is blocked, open YouTube Music.';
+    }
   }
 
   function row(item, index, isResult) {

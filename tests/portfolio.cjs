@@ -124,6 +124,12 @@ const assert = require('node:assert/strict');
     if (process.env.CI) {
       // Check integration with the live provider separately from deterministic tests.
       const live = await browser.newPage();
+      live.on('console', message => {
+        if (message.text().startsWith('YouTube player error')) console.log(message.text());
+      });
+      live.on('requestfailed', request => {
+        if (request.url().includes('youtube.com/iframe_api')) console.log('API request failed', request.failure());
+      });
       await live.goto('http://127.0.0.1:4173/');
       await live.click('#vibeBtn');
       await live.click('#queue button');
@@ -134,7 +140,7 @@ const assert = require('node:assert/strict');
         console.log('Live YouTube player ready', await live.locator('#screen iframe').boundingBox());
       } catch {
         console.log('::warning::Live YouTube player unavailable on this runner',
-          await live.textContent('#musicStatus'));
+          await live.textContent('#musicStatus'), await live.locator('#screen iframe').count());
       }
     }
   } finally {
