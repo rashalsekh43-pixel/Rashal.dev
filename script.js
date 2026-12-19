@@ -40,6 +40,15 @@ const projects = [
     "stack": "HTML, CSS, JavaScript, Service Worker",
     "live": "https://recipt-studio.pages.dev/",
     "code": "https://github.com/rashalsekh43-pixel/Recipt.Studio.final"
+  },
+  {
+    "id": "cloudlet",
+    "title": "Cloudlet",
+    "description": "Cloudlet is an Android beta for organizing files in Telegram Saved Messages. Use the local demo to explore folders, star favorites and search by filename. Live Telegram sync is still unverified.",
+    "stack": "Android 8+, Telegram API, HTML, CSS, Cloudflare Workers",
+    "live": "https://cloudlet.rashalsekh43.workers.dev/",
+    "liveLabel": "Download page",
+    "code": "https://github.com/rashalsekh43-pixel/cloudlet-download"
   }
 ];
 
@@ -79,7 +88,7 @@ function showProject(project) {
   heading.textContent = title;
   detail.append(element('p', description), element('p', stack, 'stack'));
   const links = element('div', '', 'links');
-  for (const [label, url] of [['Live demo', live], ['GitHub', code]]) {
+  for (const [label, url] of [[project.liveLabel || 'Live demo', live], ['GitHub', code]]) {
     if (!/^https?:\/\//i.test(url)) continue;
     const link = element('a', label);
     link.href = url;

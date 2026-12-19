@@ -30,13 +30,22 @@ const assert = require('node:assert/strict');
     await page.keyboard.press('Escape');
     await page.setViewportSize({width:1280,height:960});
     const rows = page.locator('#work a');
-    for (let i=0; i<5; i++) {
+    const count = await rows.count();
+    assert.equal(count, 6);
+    for (let i=0; i<count; i++) {
       await page.click('.photos');
       await rows.nth(i).click();
       await page.locator('#detail img').evaluate(img=>img.decode());
       assert.equal(await page.locator('#detail a[target]').count(),2);
+      if (i === count - 1) {
+        assert.equal(await page.textContent('#heading'), 'Cloudlet');
+        assert.equal(await page.getAttribute('#detail a', 'href'), 'https://cloudlet.rashalsekh43.workers.dev/');
+        assert.equal(await page.getAttribute('#detail a:nth-child(2)', 'href'), 'https://github.com/rashalsekh43-pixel/cloudlet-download');
+        await page.screenshot({path: 'cloudlet-case.jpg'});
+      }
+      const next = await rows.nth((i+1)%count).getAttribute('href');
       await page.keyboard.press('ArrowRight');
-      await page.waitForFunction(i=>location.hash===document.querySelectorAll('#work a')[(i+1)%5].hash,i);
+      await page.waitForFunction(hash=>location.hash===hash,next);
       await page.click('.close');
     }
     await page.click('.photos');
@@ -55,6 +64,7 @@ const assert = require('node:assert/strict');
     await page.click('.profile');
     await page.waitForSelector('#bio');
     assert.equal(await page.textContent('#totalTracks'), '12');
+    assert.equal(await page.textContent('#totalWork'), String(count));
     const posts = page.locator('#postGrid button');
     assert.equal(await posts.count(), Number(await page.textContent('#totalPosts')));
     await page.screenshot({path: 'profile.jpg'});
