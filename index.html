@@ -11,6 +11,8 @@
   <link rel="preload" href="images/metro.webp" as="image">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
+  <script src="music.js" defer></script>
+  <link rel="stylesheet" href="music.css">
 </head>
 <body>
   <main>
@@ -134,18 +136,38 @@
     <div class="retro-player-inner">
 
       <div class="retro-title-bar">
-        <span class="retro-logo">Music</span>
+        <strong class="retro-logo">Rashal FM</strong>
         <div class="retro-header-btns">
           <button class="retro-hbtn" id="playerMinimise" aria-label="Minimise">−</button>
           <button class="retro-hbtn retro-hbtn--close" id="playerClose" aria-label="Close">×</button>
         </div>
       </div>
 
+      <div class="sources" aria-label="Music source" role="group">
+        <button id="onlineBtn" aria-pressed="true">YouTube</button>
+        <button id="localBtn" aria-pressed="false">My collection</button>
+      </div>
+      <div id="online">
+        <form id="songSearch">
+          <input id="query" type="search" placeholder="Song, artist or YouTube link" aria-label="Song, artist or YouTube Music link" maxlength="1024" required>
+          <button>Search</button>
+        </form>
+        <div class="music-info">
+          <span id="musicStatus" role="status">Choose a track or paste a playlist link.</span>
+          <a id="openMusic" href="https://music.youtube.com/" target="_blank" rel="noopener">YouTube Music</a>
+        </div>
+        <div id="screen" hidden></div>
+        <div id="results"></div>
+        <div class="queue-head"><h3>Play queue</h3><button id="resetQueue">Reset</button></div>
+        <div id="queue"></div>
+      </div>
+      <div id="collection" hidden>
       <div class="retro-screen">
+        <img src="tbsm.jpeg" alt="" width="90" height="90" loading="lazy">
         <div class="retro-now-playing">
-          <span class="retro-np-label">NOW PLAYING</span>
+          <span class="retro-np-label">SEEDHE MAUT</span>
           <div class="retro-np-title" id="retroTrackTitle">AKATSUKI</div>
-          <div class="retro-np-artist">SEEDHE MAUT</div>
+          <div class="retro-np-artist">12 tracks</div>
         </div>
         
       </div>
@@ -158,9 +180,9 @@
 
       <div class="retro-controls">
         <button class="retro-btn" id="retroShuffle" aria-label="Shuffle" title="Shuffle">⇄</button>
-        <button class="retro-btn" id="retroPrev" aria-label="Previous">⋏</button>
+        <button class="retro-btn" id="retroPrev" aria-label="Previous">◀◀</button>
         <button class="retro-btn retro-btn--play" id="retroPlay" aria-label="Play">▶</button>
-        <button class="retro-btn" id="retroNext" aria-label="Next">⋎</button>
+        <button class="retro-btn" id="retroNext" aria-label="Next">▶▶</button>
         <button class="retro-btn" id="retroRepeat" aria-label="Repeat" title="Repeat">↻</button>
       </div>
 
@@ -170,6 +192,7 @@
       </div>
 
       <div class="retro-tracklist" id="retroTracklist"></div>
+      </div>
 
     </div>
   </dialog>

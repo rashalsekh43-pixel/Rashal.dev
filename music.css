@@ -1,0 +1,62 @@
+#retroPlayer {
+  width: min(94vw,620px);
+  height: fit-content;
+  max-height: 92svh;
+  padding: clamp(14px,3vw,26px);
+  background: #101c30;
+  border: 1px solid #ffffff38;
+  color: #f7fbff;
+  box-shadow: 0 25px 70px #0006;
+  font-size: 14px;
+  color-scheme: dark;
+}
+#retroPlayer button { min-height: 42px; border-radius: 12px; text-decoration: none; }
+#retroPlayer button:hover { background-color: #ffffff1a; }
+.retro-logo { font-size: 26px; letter-spacing: -.06em; }
+.retro-logo::before { content: "♫"; color: #82cbff; margin-right: .45em; }
+.sources, #songSearch, .music-info, .queue-head, .song, .song button:first-child, .retro-screen {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sources { margin: 14px 0; background: #081222; padding: 4px; border-radius: 15px; }
+.sources button { flex: 1; font-weight: 600; }
+#retroPlayer .sources [aria-pressed=true], #songSearch button, #retroPlayer #retroPlay { background: #b8defe; color: #0b2444; }
+#songSearch { margin: 0; }
+#retroPlayer #query { width: 0; padding: 12px; margin: 0; background: #1f3049; border: 1px solid #40536e; border-radius: 12px; }
+#songSearch button { padding-inline: 14px; font-weight: bold; }
+.music-info, .queue-head { justify-content: space-between; }
+.music-info { margin: 14px 0; font-size: 13px; line-height: 1.35; color: #c4d1e3; }
+.music-info a, #resetQueue { color: #9dd7ff; white-space: nowrap; }
+#screen { aspect-ratio: 16/9; min-height: 200px; background: #000; }
+#screen iframe { display: block; width: 100%; height: 100%; min-height: 200px; border: 0; }
+.queue-head h3 { margin: 0; letter-spacing: -.03em; font-size: 19px; }
+#queue,#results { max-height: 30svh; overflow: auto; }
+#queue,#results,.retro-tracklist { scrollbar-color: #4d6d95 transparent; scrollbar-width: thin; }
+.song { border-top: 1px solid #ffffff1a; padding-block: 4px; }
+.song button:first-child { flex: 1; min-width: 0; text-align: left; padding: 6px; }
+.song button:last-child { font-size: 21px; color: #aac1dc; }
+.song strong { min-width: 0; font-size: 15px; overflow-wrap: anywhere; }
+.song span { display: grid; place-items: center; height: 38px; min-width: 38px; border-radius: 9px; background: #263d5b; font-weight: 600; }
+.song:nth-child(4n+2) span { background: #43375f; }
+.song:nth-child(4n+3) span { background: #1b4b50; }
+.song:nth-child(4n+4) span { background: #623e51; }
+.song span { color: white; }
+.retro-track-num { color: #8ca2bd; width: 30px; font-variant-numeric: tabular-nums; }
+.song small { display: block; color: #b2c2db; font-weight: 400; margin-top: 4px; }
+.song [aria-current],.retro-track.active,.retro-controls [aria-pressed=true] { color: #91d5ff; background: #163861; }
+.song button:focus-visible { outline-offset: -3px; }
+.retro-screen { gap: 18px; padding: 12px 0 18px; }
+.retro-screen img { border-radius: 15px; object-fit: cover; }
+.retro-now-playing { margin: 0; font-size: 12px; color: #b2c2db; }
+.retro-np-title { color: white; letter-spacing: -.05em; margin-block: 6px; }
+.retro-controls { margin: 14px auto; max-width: 340px; }
+#retroPlayer #retroPlay { width: 48px; height: 48px; border-radius: 50%; }
+#retroPlayer input { accent-color: #9dd7ff; }
+.retro-track { padding-inline: 10px; }
+@media(max-width: 480px) {
+  .music-info { flex-wrap: wrap; }
+  #songSearch { flex-wrap: wrap; }
+  #retroPlayer #query { flex-basis: 100%; }
+  #songSearch button { width: 100%; }
+}

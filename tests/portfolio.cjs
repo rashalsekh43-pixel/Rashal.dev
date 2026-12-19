@@ -63,6 +63,51 @@ const assert = require('node:assert/strict');
     await page.keyboard.press('Escape');
     await page.click('#vibeBtn');
     assert(await page.locator('audio').evaluate(a=>a.paused));
+    assert.equal(await page.locator('#queue .song').count(), 4);
+    await page.screenshot({path: 'music.jpg'});
+    await page.setViewportSize({width: 320, height: 568});
+    assert(await page.locator('#retroPlayer').evaluate(el => el.scrollWidth <= el.clientWidth));
+    await page.screenshot({path: 'music-mobile.jpg'});
+    await page.route('https://www.youtube.com/iframe_api', route => route.fulfill({
+      contentType: 'application/javascript',
+      body: `window.YT = {Player: class {
+        constructor(target, options) {
+          window.options = options;
+          target.textContent = 'Test player';
+          options.events.onReady();
+        }
+        destroy() { window.options = null; }
+      }};
+      window.onYouTubeIframeAPIReady();`
+    }));
+    const submit = async value => {
+      await page.fill('#query', value);
+      await page.click('#songSearch button');
+    };
+    await submit('https://example.com/watch?v=qVcHlaFZf6A');
+    assert.equal(await page.locator('#screen').isVisible(), false);
+    await submit('https://music.youtube.com/watch?v=qVcHlaFZf6A');
+    await page.waitForFunction(()=>window.options?.videoId === 'qVcHlaFZf6A');
+    assert.equal(await page.evaluate(()=>window.options.playerVars.autoplay),0);
+    await page.setViewportSize({width: 1280, height: 960});
+    await submit('https://music.youtube.com/playlist?list=PL1234567890');
+    await page.waitForFunction(()=>window.options?.playerVars.list === 'PL1234567890');
+    await page.click('#resetQueue');
+    await page.route('**/api/music?*', route=>route.fulfill({json:{configured:false}}));
+    await submit('Nanchaku');
+    await page.waitForSelector('#results .song');
+    assert.equal(await page.locator('#results .song').count(),1);
+    await page.route('**/api/music?*', route=>route.fulfill({json:{
+      songs:[{video:'abcdefghijk',title:'Test song',artist:'Test artist'}]
+    }}));
+    await submit('test');
+    await page.click('[aria-label="Queue Test song"]');
+    assert.equal(await page.locator('#queue .song').count(),5);
+    await page.click('[aria-label="Remove Test song"]');
+    await page.click('#queue button');
+    await page.waitForSelector('#screen');
+    await page.click('#localBtn');
+    assert(await page.evaluate(()=>window.options === null));
     await page.click('#retroPlay');
     await page.waitForFunction(()=>document.querySelector('audio').currentTime>0);
     await page.click('#retroNext');
@@ -76,6 +121,22 @@ const assert = require('node:assert/strict');
     }
     assert.deepEqual(errors,[]);
     console.log('Passed portfolio browser checks');
+    if (process.env.CI) {
+      // Check integration with the live provider separately from deterministic tests.
+      const live = await browser.newPage();
+      await live.goto('http://127.0.0.1:4173/');
+      await live.click('#vibeBtn');
+      await live.click('#queue button');
+      try {
+        await live.waitForFunction(() =>
+          document.querySelector('#musicStatus').textContent.includes('Press play'),
+          null, {timeout: 15000});
+        console.log('Live YouTube player ready', await live.locator('#screen iframe').boundingBox());
+      } catch {
+        console.log('::warning::Live YouTube player unavailable on this runner',
+          await live.textContent('#musicStatus'));
+      }
+    }
   } finally {
     await browser.close();
   }
