@@ -40,6 +40,7 @@ const assert = require('node:assert/strict');
       await page.click('.close');
     }
     await page.click('.photos');
+    await rows.first().waitFor({state: 'visible'});
     await rows.first().focus();
     await page.keyboard.press('ArrowDown');
     assert(await rows.nth(1).evaluate(a => document.activeElement === a));
