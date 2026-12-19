@@ -177,6 +177,13 @@ const assert = require('node:assert/strict');
     assert.deepEqual(errors,[]);
     const phone = await browser.newPage({hasTouch:true, viewport:{width:390,height:844}});
     const home = 'http://127.0.0.1:4173/';
+    // Simulate both sensor permission models independently of the runner's Chrome version.
+    await phone.addInitScript(() => {
+      const gated = sessionStorage.getItem('gated') === 'yes';
+      Object.defineProperty(DeviceOrientationEvent, 'requestPermission', {
+        configurable: true, value: gated ? async () => window.permission : undefined
+      });
+    });
     await phone.goto(home);
     assert.equal(await phone.getAttribute('#tilt','aria-pressed'), 'true');
     await phone.evaluate(() => window.dispatchEvent(
@@ -188,9 +195,7 @@ const assert = require('node:assert/strict');
     await phone.click('#tilt');
     await phone.reload();
     assert.equal(await phone.getAttribute('#tilt','aria-pressed'), 'true');
-    await phone.addInitScript(() => {
-      window.DeviceOrientationEvent.requestPermission = async () => window.permission;
-    });
+    await phone.evaluate(() => sessionStorage.setItem('gated', 'yes'));
     await phone.goto('http://127.0.0.1:4173/');
     await phone.click('.profile');
     await phone.waitForSelector('#bio');
