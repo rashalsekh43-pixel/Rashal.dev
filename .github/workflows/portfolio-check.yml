@@ -8,12 +8,17 @@ jobs:
   capture:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      matrix:
+        site: [moneta-d4t, influead, rashal-dev, mashrahighschool, recipt-studio]
     steps:
       - name: Capture public project homepages
         run: |
-          for site in moneta-d4t influead rashal-dev mashrahighschool recipt-studio; do
+          npm install --no-save --prefix "$RUNNER_TEMP" sharp@0.34.5
+          cd "$RUNNER_TEMP"
+          for site in ${{ matrix.site }}; do
             timeout 35 google-chrome --headless --disable-gpu --hide-scrollbars --window-size=1360,900 --virtual-time-budget=4500 --screenshot="$site.png" "https://$site.pages.dev/" 2>/dev/null || continue
-            convert "$site.png" -quality 79 "$site.webp"
+            node -e "require('sharp')('$site.png').webp({quality:78}).toFile('$site.webp')"
             echo "CAPTURE-$site"
             base64 -w 4000 "$site.webp"
             echo
