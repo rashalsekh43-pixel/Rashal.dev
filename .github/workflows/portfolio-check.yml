@@ -1,0 +1,26 @@
+name: Portfolio checks
+on:
+  pull_request:
+  push:
+    branches: [redesign/editorial-portfolio]
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          node tests/music.mjs
+          npm install --prefix "$RUNNER_TEMP" playwright-core@1.56.1
+          python3 -m http.server 4173 --bind 127.0.0.1 &
+          NODE_PATH="$RUNNER_TEMP/node_modules" node tests/portfolio.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-layouts
+          path: '*.jpg'
+          retention-days: 5

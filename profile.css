@@ -1,0 +1,77 @@
+.identity, .post-header { display: flex; align-items: center; gap: 12px; }
+.avatar {
+  display: block;
+  flex: none;
+  width: 54px;
+  aspect-ratio: 1;
+  padding: 3px;
+  border-radius: 50%;
+  background: conic-gradient(#d62cc5,#e93163,#ffae32,#ff6944,#d62cc5);
+}
+.avatar img, .profile .avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+.profile .identity svg { margin-left: auto; }
+.profile .identity strong { display: block; text-transform: none; font-size: 1.4em; margin-bottom: 3px; }
+.profile .meta { align-items: center; }
+.profile .meta b { padding: 7px 15px; background: #fff; color: #13233c; border-radius: 8px; }
+.profile { background: #10223ebf; gap: 10px; }
+
+#panel:has(#bio:not([hidden])),#postViewer {
+  background: white;
+  color: #12151b;
+  width: min(94vw, 610px);
+  max-height: 92svh;
+  padding: 0;
+}
+#panel:has(#bio:not([hidden])) #heading {
+  font-size: 22px;
+  margin: 0;
+  padding: 20px;
+  border-bottom: 1px solid #ddd;
+  letter-spacing: -.035em;
+  max-width: none;
+}
+#panel:has(#bio:not([hidden])) .close { top: 10px; background: #fff; border-radius: 12px; margin: 8px; }
+#bio { --inset: clamp(14px, 4vw, 24px); max-width: none; padding: 20px var(--inset) 0; line-height: 1.4; }
+#bio .avatar { width: clamp(70px, 18vw, 100px); }
+.stats { flex: 1; display: flex; justify-content: space-around; font-size: 13px; text-align: center; }
+.stats button { font: inherit; }
+.stats b { display: block; font-size: 20px; }
+#bio .stats a { color: inherit; font-weight: 400; }
+#bio h3 { margin: 14px 0 0; font-size: 17px; }
+#bio .role { color: #5b6372; }
+#bio p { font-size: inherit; letter-spacing: normal; line-height: 1.4; margin: .4em 0; }
+#bio .status { margin: 8px 0; }
+#bio a { font-weight: 600; }
+.actions, .social { display: flex; gap: 6px; margin-block: 16px; align-items: stretch; }
+#bio .actions a { display: grid; align-items: center; flex: 1; padding: 9px 3px; font-size: 13px; text-align: center; border-radius: 9px; color: #14181c; background: #eef0f4; }
+#bio .actions a:first-child { background: #245be5; color: white; }
+.social { flex-wrap: wrap; gap: 12px; font-size: 13px; }
+#skills { border-block: 1px solid #e2e4ea; padding: 10px 0; }
+#skills summary { font-weight: 600; cursor: pointer; }
+.post-title { display: flex; gap: 7px; justify-content: center; align-items: center; margin: 0; padding: 14px; }
+#postGrid { margin-inline: calc(-1 * var(--inset)); display: grid; grid-template-columns: repeat(3,1fr); gap: 3px; }
+#postGrid button { aspect-ratio: 1; overflow: hidden; background: #e2e4ea; }
+#postGrid img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .3s; }
+#postGrid button:hover img { transform: scale(1.05); }
+#postGrid button:focus-visible { outline-offset: -4px; }
+#postViewer { width: min(94vw, 720px); }
+.post-header { padding: 8px 12px; justify-content: space-between; }
+.post-header .avatar { width: 40px; padding: 2px; }
+#pageNumber { margin-left: auto; color: #555; }
+.post-header button { min-width: 44px; min-height: 44px; font-size: 24px; }
+#postImage { display: block; width: 100%; max-height: 64svh; object-fit: contain; background: #101010; touch-action: pan-y pinch-zoom; }
+#postCaption { text-align: center; }
+@media (max-width: 500px) {
+  #bio { font-size: 14px; }
+  .stats { font-size: 12px; }
+  .profile .avatar { width: 46px; }
+  .profile { gap: 7px; }
+}
