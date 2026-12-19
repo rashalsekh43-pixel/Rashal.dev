@@ -2,7 +2,7 @@ const { chromium } = require('playwright-core');
 const assert = require('node:assert/strict');
 
 (async () => {
-  const browser = await chromium.launch({channel: 'chrome'});
+  const browser = await chromium.launch({...(process.env.CHROME_PATH ? {executablePath: process.env.CHROME_PATH} : {channel: 'chrome'})});
   try {
     const page = await browser.newPage();
     page.setDefaultTimeout(5000);
@@ -18,34 +18,39 @@ const assert = require('node:assert/strict');
       await page.setViewportSize({width,height});
       await page.waitForTimeout(250);
       const box = await page.locator('main').boundingBox();
-      assert(Math.abs(box.width - width * .87) < 1);
+      assert(Math.abs(box.width - width) < 1);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       console.log(width, height, box);
       await page.screenshot({path: width+'.jpg',quality: 77,fullPage: true});
     }
     await page.emulateMedia({reducedMotion:'reduce'});
-    await page.click('.film a');
-    await page.waitForSelector('#panel[open]');
+    await page.click('.photos');
+    await page.click('#work a');
+    await page.locator('#detail img').evaluate(img=>img.decode());
     await page.keyboard.press('Escape');
     await page.setViewportSize({width:1280,height:960});
-    const rows = page.locator('.index a');
+    const rows = page.locator('#work a');
     for (let i=0; i<5; i++) {
-      await rows.nth(i).hover();
-      assert(await page.locator('.film a').nth(i).evaluate(a=>a.classList.contains('selected')));
-      await page.locator('.film a').nth(i).click();
-      await page.waitForSelector('#panel[open]');
+      await page.click('.photos');
+      await rows.nth(i).click();
       await page.locator('#detail img').evaluate(img=>img.decode());
       assert.equal(await page.locator('#detail a[target]').count(),2);
       await page.keyboard.press('ArrowRight');
-      await page.waitForFunction(i=>location.hash===document.querySelectorAll('.film a')[(i+1)%5].hash,i);
+      await page.waitForFunction(i=>location.hash===document.querySelectorAll('#work a')[(i+1)%5].hash,i);
       await page.click('.close');
     }
+    await page.click('.photos');
     await rows.first().focus();
     await page.keyboard.press('ArrowDown');
     assert(await rows.nth(1).evaluate(a => document.activeElement === a));
     await page.keyboard.press('Enter');
+    await page.waitForSelector('#detail img');
     await page.waitForSelector('#panel[open]');
     await page.keyboard.press('Escape');
+    await page.click('.feature');
+    await page.waitForSelector('#detail img');
+    assert.equal(await page.textContent('#heading'), 'Moneta');
+    await page.click('.close');
     await page.click('header a[href="#about"]');
     await page.waitForSelector('#more a');
     await page.click('#bio a[href="#contact"]');

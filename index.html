@@ -7,58 +7,78 @@
   <meta name="description" content="Selected frontend work by Rashal Sekh, including Moneta, Influead, Mashra High School and Receipt Studio.">
   <link rel="canonical" href="https://rashal-dev.pages.dev/">
   <meta property="og:title" content="Rashal Sekh — Frontend Developer">
-  <meta property="og:image" content="https://rashal-dev.pages.dev/images/portrait.webp">
-  <link rel="preload" href="images/portrait.webp" as="image">
+  <meta property="og:image" content="https://rashal-dev.pages.dev/images/metro.webp">
+  <link rel="preload" href="images/metro.webp" as="image">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
 <body>
-  <div class="scene" aria-hidden="true">
-    <img class="moneta" src="images/graph.webp" alt="" decoding="async">
-    <img class="influead" src="images/cloud.jpg" alt="" decoding="async">
-    <img class="rashal selected" src="images/portrait.webp" alt="" decoding="async">
-    <img class="mashra" src="images/exterior.webp" alt="" decoding="async">
-    <img class="receipt" src="images/paper.webp" alt="" decoding="async">
-  </div>
   <main>
     <header>
-      <h1>Rashal<br>Sekh</h1>
-      <nav aria-label="Information">
-        <a href="mailto:RashalWeb@outlook.com?subject=Resume%20request">Request résumé</a>
-        <a href="mailto:RashalWeb@outlook.com">RashalWeb@outlook.com</a>
-        <a href="#about">About</a>
-      </nav>
+      <a class="brand" href="#about">RASHAL.DEV</a>
+      <a href="#about" class="profile glass">
+        <img src="images/portrait.webp" alt="" width="40" height="40">
+        <span class="status">Available for work</span>
+        <strong>Rashal Sekh — Frontend Developer</strong>
+        <span>I design interfaces and build responsive websites with React, TypeScript and CSS.</span>
+        <span class="meta"><span>About me <svg class="arrow" aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></span> <time aria-label="Indian Standard Time"></time></span>
+      </a>
     </header>
-    <nav class="index" aria-label="Projects">
-      <h2>Projects <span aria-hidden="true">↘</span></h2>
-      <a href="#moneta"><span>001</span>Moneta</a>
-      <a href="#influead"><span>002</span>Influead</a>
-      <a href="#rashal"><span>003</span>Rashal.dev</a>
-      <a href="#mashra"><span>004</span>Mashra High School</a>
-      <a href="#receipt"><span>005</span>Receipt Studio</a>
-    </nav>
-    <div class="film">
-      <a href="#moneta" aria-label="Moneta"><img class="moneta" src="images/graph.webp" alt=""><span>001 &nbsp; Moneta</span></a>
-      <a href="#influead" aria-label="Influead"><img class="influead" src="images/cloud.jpg" alt=""><span>002 &nbsp; Influead</span></a>
-      <a href="#rashal" aria-label="Rashal.dev"><img class="rashal" src="images/portrait.webp" alt=""><span>003 &nbsp; Rashal.dev</span></a>
-      <a href="#mashra" aria-label="Mashra High School"><img class="mashra" src="images/exterior.webp" alt=""><span>004 &nbsp; Mashra High School</span></a>
-      <a href="#receipt" aria-label="Receipt Studio"><img class="receipt" src="images/paper.webp" alt=""><span>005 &nbsp; Receipt Studio</span></a>
+    <svg class="art" viewBox="0 0 1280 960" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke-linecap="round">
+      <path d="M912 236c9-29 50-23 47 2s-28 14-9-5 47 13 28 30-18-11 0-13 36 30-5 38" stroke="#ffea33" stroke-width="6"/>
+      <path d="M1158 144q8 16 16 0m11 2q8 16 16 0m11 3q8 16 16 0m-57 14q8 16 16 0m11 3q8 16 16 0m-29 15q8 16 16 0m11 2q8 16 16 0m-29 19q8 16 16 0" stroke="#96daff" stroke-width="4"/>
+      <path d="M76 677l92-43c26 47-59 101-92 43Zm31 42 84-42c30 43-46 99-84 42Z" stroke="#d5ff46" stroke-width="5"/>
+      <path d="m1102 709 11-17 20 11 11-21" stroke="#ffb5b9" stroke-width="15" stroke-linecap="square"/>
+      <path d="m1056 679 18-5 5 18-18 5Z" fill="#63ffad"/>
+      <path d="m1092 748 11-11 11 11-11 11Z" fill="#5db9ff"/>
+    </svg>
+    <div class="hero">
+      <h1>Design that<br>Makes<br><span>People</span><br>Look twice</h1>
+      <a class="tag cyan" href="#skills"><i aria-hidden="true"><svg width="70%" height="70%" viewBox="0 0 22 22" stroke="white" stroke-width="2.8"><path d="M11 1v20M1 11h20M4 4l14 14M4 18 18 4"/></svg></i>UI/UX Design</a>
+      <a class="tag pink" href="#projects"><i aria-hidden="true">&lt;/&gt;</i>Frontend</a>
+      <a class="tag violet" href="#about"><i aria-hidden="true">✧</i>Web Design</a>
     </div>
     <footer>
-      <time aria-label="Indian Standard Time"></time>
-      <button id="vibeBtn" aria-haspopup="dialog">Music</button>
-      <span>Frontend Developer</span>
+      <p class="caption">— I write code,<br>design interfaces<br>and play music.</p>
+      <nav class="dock glass" aria-label="Portfolio">
+        <a class="note" href="#about" aria-label="About"><span>About</span></a>
+        <a class="photos" href="#projects" aria-label="Projects">
+          <svg viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="12" rx="6" ry="9" fill="#ff9b18" opacity=".86" transform="rotate(0 22 22)"/><ellipse cx="22" cy="12" rx="6" ry="9" fill="#ffda21" opacity=".86" transform="rotate(45 22 22)"/><ellipse cx="22" cy="12" rx="6" ry="9" fill="#92d433" opacity=".86" transform="rotate(90 22 22)"/><ellipse cx="22" cy="12" rx="6" ry="9" fill="#23ca96" opacity=".86" transform="rotate(135 22 22)"/><ellipse cx="22" cy="12" rx="6" ry="9" fill="#109afa" opacity=".86" transform="rotate(180 22 22)"/><ellipse cx="22" cy="12" rx="6" ry="9" fill="#7b43ee" opacity=".86" transform="rotate(225 22 22)"/><ellipse cx="22" cy="12" rx="6" ry="9" fill="#f5359a" opacity=".86" transform="rotate(270 22 22)"/><ellipse cx="22" cy="12" rx="6" ry="9" fill="#ff4838" opacity=".86" transform="rotate(315 22 22)"/></svg>
+          <span>Projects</span>
+        </a>
+        <button id="vibeBtn" aria-label="Music" aria-haspopup="dialog">
+          <svg viewBox="0 0 44 44" aria-hidden="true" stroke="white" stroke-width="4" stroke-linecap="round"><path d="M10 20v5m6-10v14m6-20v26m6-20v14m6-9v5"/></svg>
+          <span>Music</span>
+        </button>
+        <a class="mail" href="#contact" aria-label="Contact">
+          <svg viewBox="0 0 44 44" aria-hidden="true"><rect x="6" y="11" width="32" height="23" rx="3" fill="white"/><path d="m6 12 16 13 16-13M6 33l12-11m20 11L26 22" stroke="#36a6ea" stroke-width="1.6" fill="none"/></svg>
+          <span>Contact</span>
+        </a>
+      </nav>
+      <a class="feature glass" href="#moneta">
+        <img src="images/moneta.webp" alt="">
+        <span>Featured work<strong>Moneta — Personal finance</strong>View case study <svg class="arrow" aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></span>
+      </a>
     </footer>
   </main>
   <dialog id="panel" aria-labelledby="heading">
     <button class="close">Close ×</button>
     <h2 id="heading" tabindex="-1"></h2>
     <div id="detail"></div>
+    <section id="work" hidden>
+      <a href="#moneta"><img src="images/moneta.webp" alt="" loading="lazy">01 &nbsp; Moneta <svg class="arrow" aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>
+      <a href="#influead"><img src="images/influead.webp" alt="" loading="lazy">02 &nbsp; Influead <svg class="arrow" aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>
+      <a href="#rashal"><img src="images/rashal.webp" alt="" loading="lazy">03 &nbsp; Rashal.dev <svg class="arrow" aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>
+      <a href="#mashra"><img src="images/mashra.webp" alt="" loading="lazy">04 &nbsp; Mashra High School <svg class="arrow" aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>
+      <a href="#receipt"><img src="images/receipt.webp" alt="" loading="lazy">05 &nbsp; Receipt Studio <svg class="arrow" aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>
+    </section>
     <section id="bio" hidden>
       <p>I'm Rashal Sekh, a frontend developer and designer. I build interfaces with HTML, CSS, JavaScript, React and TypeScript. I love working on the details, from typography to the way a page moves.</p>
       <div class="links">
-        <a href="#contact">Get in touch ↗</a>
+        <a href="#contact">Get in touch <svg class="arrow" aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>
         <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="mailto:RashalWeb@outlook.com?subject=Resume%20request">Request résumé</a>
         <a href="#support">Music</a>
         <a href="legal-hub.html">Legal</a>
       </div>
@@ -77,7 +97,7 @@
       <a href="#about">← About</a>
     </section>
     <section id="support" hidden>
-      <a href="https://open.spotify.com/playlist/37i9dQZF1EJJDVlaAPdFYn?si=2fbde12394204d22">Open Spotify playlist ↗</a>
+      <a href="https://open.spotify.com/playlist/37i9dQZF1EJJDVlaAPdFYn?si=2fbde12394204d22">Open Spotify playlist <svg class="arrow" aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>
       <div class="support-gallery">
       <img src="tbsm.jpeg" alt="TBSM cover art" class="support-photo support-photo--left" loading="lazy" decoding="async" />
       <img src="Seedhe%20Maut%200.jpeg" alt="Seedhe Maut cover art" class="support-photo support-photo--center" loading="lazy" decoding="async" />
@@ -104,7 +124,7 @@
             <label for="contactMessage">Message</label>
             <textarea id="contactMessage" name="message" placeholder="What's on your mind?" rows="4" required></textarea>
           </div>
-          <button type="submit" class="btn-primary form-submit" id="contactSubmit">Send Message ↗</button>
+          <button type="submit" class="btn-primary form-submit" id="contactSubmit">Send Message <svg class="arrow" aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button>
           <p class="form-status" id="formStatus" aria-live="polite"></p>
         </form>
       <a href="#about">← About</a>

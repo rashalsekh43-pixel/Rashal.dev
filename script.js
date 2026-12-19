@@ -20,7 +20,7 @@ const projects = [
   {
     "id": "rashal",
     "title": "Rashal.dev",
-    "description": "My personal portfolio brings selected work and music together. The original design paired bold typography with a custom player for my Seedhe Maut playlist. This edition keeps the player tucked into the project index.",
+    "description": "My personal portfolio brings selected work and music together. The original design paired bold typography with a custom player for my Seedhe Maut playlist. This edition keeps the player in the dock.",
     "stack": "HTML, CSS, JavaScript, Static Forms, Cloudflare Pages",
     "live": "https://rashal-dev.pages.dev/",
     "code": "https://github.com/rashalsekh43-pixel/Rashal.dev"
@@ -56,30 +56,15 @@ setInterval(tick, 1000);
 const panel = document.querySelector('#panel');
 const heading = document.querySelector('#heading');
 const detail = document.querySelector('#detail');
-const rows = [...document.querySelectorAll('.index a')];
-const strips = [...document.querySelectorAll('.film a')];
-const backgrounds = document.querySelectorAll('.scene img');
-
-function select(index) {
-  rows.forEach((row, i) => {
-    row.classList.toggle('selected', index === i);
-    strips[i].classList.toggle('selected', index === i);
-    backgrounds[i].classList.toggle('selected', index === i);
+const strips = [...document.querySelectorAll('#work a')];
+strips.forEach((link, index) => {
+  link.addEventListener('keydown', event => {
+    const offset = {ArrowUp: -1, ArrowDown: 1}[event.key];
+    if (!offset) return;
+    event.preventDefault();
+    strips[(index + offset + strips.length) % strips.length].focus();
   });
-}
-
-for (const group of [rows, strips]) {
-  group.forEach((link, i) => {
-    link.addEventListener('pointerenter', () => select(i));
-    link.addEventListener('focus', () => select(i));
-    link.addEventListener('keydown', event => {
-      const offset = {ArrowUp: -1, ArrowDown: 1}[event.key];
-      if (!offset) return;
-      event.preventDefault();
-      group[(i + offset + group.length) % group.length].focus();
-    });
-  });
-}
+});
 
 function element(tag, text, className = '') {
   const node = document.createElement(tag);
@@ -94,7 +79,7 @@ function showProject(project) {
   heading.textContent = title;
   detail.append(element('p', description), element('p', stack, 'stack'));
   const links = element('div', '', 'links');
-  for (const [label, url] of [['Live demo ↗', live], ['GitHub ↗', code]]) {
+  for (const [label, url] of [['Live demo', live], ['GitHub', code]]) {
     if (!/^https?:\/\//i.test(url)) continue;
     const link = element('a', label);
     link.href = url;
@@ -104,7 +89,9 @@ function showProject(project) {
   }
   detail.append(links);
   if (index >= strips.length) return;
-  select(index);
+  const all = element('a', 'All projects');
+  all.href = '#projects';
+  links.append(all);
   const next = element('a', 'Next project →');
   next.href = strips[(index + 1) % strips.length].hash;
   links.append(next);
@@ -117,18 +104,17 @@ function showProject(project) {
   detail.append(preview);
 }
 
-const sections = {about: 'About', contact: 'Contact', skills: 'Skills', support: 'Music'};
+const sections = {projects: 'Projects', about: 'About', contact: 'Contact', skills: 'Skills', support: 'Music'};
 function route() {
   const id = location.hash.slice(1);
   const project = projects.find(item => item.id === id);
   if (!project && !Object.hasOwn(sections, id)) {
     panel.close();
-    if (id === 'projects') strips[0].focus();
     return;
   }
   detail.replaceChildren();
   for (const section of panel.querySelectorAll('section')) {
-    section.hidden = section.id !== (id === 'about' ? 'bio' : id);
+    section.hidden = section.id !== (id === 'about' ? 'bio' : id === 'projects' ? 'work' : id);
   }
   if (project) showProject(project);
   else heading.textContent = sections[id];
@@ -313,7 +299,8 @@ fetch('/api/projects').then(async response => {
   }
 
   function setPlaying(playing) {
-    vibeBtn.textContent = playing ? 'Music • On' : 'Music';
+    vibeBtn.classList.toggle('playing', playing);
+    vibeBtn.querySelector('span').textContent = playing ? 'Now playing' : 'Music';
     playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
     playBtn.textContent = playing ? '\u23F8' : '\u25B6';
     player.classList.toggle('paused', !playing);
