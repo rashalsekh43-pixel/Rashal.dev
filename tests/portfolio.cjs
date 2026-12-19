@@ -176,6 +176,18 @@ const assert = require('node:assert/strict');
     }
     assert.deepEqual(errors,[]);
     const phone = await browser.newPage({hasTouch:true, viewport:{width:390,height:844}});
+    const home = 'http://127.0.0.1:4173/';
+    await phone.goto(home);
+    assert.equal(await phone.getAttribute('#tilt','aria-pressed'), 'true');
+    await phone.evaluate(() => window.dispatchEvent(
+      new DeviceOrientationEvent('deviceorientation', {beta:20,gamma:10})));
+    await phone.waitForSelector('main.motion');
+    await phone.click('#tilt');
+    await phone.reload();
+    assert.equal(await phone.getAttribute('#tilt','aria-pressed'), 'false');
+    await phone.click('#tilt');
+    await phone.reload();
+    assert.equal(await phone.getAttribute('#tilt','aria-pressed'), 'true');
     await phone.addInitScript(() => {
       window.DeviceOrientationEvent.requestPermission = async () => window.permission;
     });
@@ -200,6 +212,11 @@ const assert = require('node:assert/strict');
       }
     });
     await phone.waitForFunction(()=>Math.abs(parseFloat(document.querySelector('main').style.getPropertyValue('--dx')))>3);
+    await phone.reload();
+    await phone.evaluate(() => window.dispatchEvent(
+      new DeviceOrientationEvent('deviceorientation', {beta:20,gamma:10})));
+    await phone.waitForSelector('main.motion');
+    assert.equal(await phone.getAttribute('#tilt','aria-pressed'), 'true');
     await phone.waitForTimeout(550);
     await phone.screenshot({path:'tilt.jpg'});
     await phone.click('#vibeBtn');
