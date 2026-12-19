@@ -5,11 +5,10 @@
   const caption = document.getElementById('postCaption');
   const work = [...document.querySelectorAll('#work a')];
   const posts = [
-    {src: 'images/portrait.webp', alt: 'Black and white portrait of Rashal Sekh', caption: 'Rashal Sekh'},
-    ...work.map(link => {
-      const name = link.textContent.trim().replace(/^\d+\s+/, '');
-      return {src: link.querySelector('img').src, alt: name + ' website', caption: name, href: link.hash};
-    })
+    {name: 'hills', alt: 'Rashal looking out over misty hills beneath a pink sky', caption: 'Above the mist', position: '50% 80%'},
+    {name: 'monochrome', alt: 'Black-and-white portrait of Rashal seated against a plain wall', caption: 'In black and white', position: '50% 67%'},
+    {name: 'glasses', alt: 'Rashal smiling in clear glasses and wired earphones', caption: 'Glasses and earphones', position: '50% 50%'},
+    {name: 'flowers', alt: 'Rashal wearing a burgundy shirt beneath pink flowers', caption: 'Under the bougainvillea', position: '50% 32%'}
   ];
   document.getElementById('totalPosts').textContent = posts.length;
   document.getElementById('totalWork').textContent = work.length;
@@ -24,16 +23,10 @@
   function show(next) {
     index = (next + posts.length) % posts.length;
     const post = posts[index];
-    photo.src = post.src;
+    photo.src = 'images/posts/' + post.name + '.webp';
     photo.alt = post.alt;
     document.getElementById('pageNumber').textContent = (index + 1) + ' / ' + posts.length;
     caption.textContent = post.caption;
-    if (post.href) {
-      const link = document.createElement('a');
-      link.href = post.href;
-      link.textContent = post.caption + ' · View project';
-      caption.replaceChildren(link);
-    }
     if (!viewer.open) viewer.showModal();
   }
 
@@ -42,7 +35,8 @@
     const thumbnail = new Image();
     thumbnail.alt = post.alt;
     thumbnail.loading = 'lazy';
-    thumbnail.src = post.src;
+    thumbnail.style.objectPosition = post.position;
+    thumbnail.src = 'images/posts/' + post.name + '-thumb.webp';
     button.append(thumbnail);
     button.onclick = () => show(i);
     grid.append(button);

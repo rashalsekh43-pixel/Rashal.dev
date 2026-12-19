@@ -58,6 +58,22 @@ const assert = require('node:assert/strict');
     const posts = page.locator('#postGrid button');
     assert.equal(await posts.count(), Number(await page.textContent('#totalPosts')));
     await page.screenshot({path: 'profile.jpg'});
+    assert.equal(await posts.count(), 4);
+    for (const post of await posts.all()) {
+      await post.scrollIntoViewIfNeeded();
+      const src = await post.locator('img').evaluate(async img => {
+        await img.decode();
+        return img.src;
+      });
+      assert(src.endsWith('-thumb.webp'));
+      await post.click();
+      const full = await page.locator('#postImage').evaluate(async img => {
+        await img.decode();
+        return img.src;
+      });
+      assert.equal(full, src.replace('-thumb.webp', '.webp'));
+      await page.click('#exitPost');
+    }
     await posts.first().click();
     await page.locator('#postImage').evaluate(img => img.decode());
     await page.keyboard.press('ArrowRight');
