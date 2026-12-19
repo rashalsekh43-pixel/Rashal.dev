@@ -132,15 +132,16 @@ const assert = require('node:assert/strict');
       });
       await live.goto('http://127.0.0.1:4173/');
       await live.click('#vibeBtn');
-      await live.click('#queue button');
-      try {
-        await live.waitForFunction(() =>
-          document.querySelector('#musicStatus').textContent.includes('Press play'),
-          null, {timeout: 15000});
-        console.log('Live YouTube player ready', await live.locator('#screen iframe').boundingBox());
-      } catch {
-        console.log('::warning::Live YouTube player unavailable on this runner',
-          await live.textContent('#musicStatus'), await live.locator('#screen iframe').count());
+      for (const id of ['qVcHlaFZf6A','3beb3HXqCms','De9VIp37CjY','VEQ-XJWiQMM','Q5r9-k7xYGw','M7lc1UVf-VE']) {
+        console.log('Checking YouTube embed', id);
+        await live.fill('#query','https://music.youtube.com/watch?v='+id);
+        await live.click('#songSearch button');
+        try {
+          await live.waitForFunction(() =>
+            !document.querySelector('#musicStatus').textContent.startsWith('Connecting'),
+            null, {timeout: 14000});
+          console.log('YouTube result',id,await live.textContent('#musicStatus'));
+        } catch { console.log('::warning::YouTube embed timed out',id); }
       }
     }
   } finally {
