@@ -333,6 +333,8 @@ fetch('/api/projects').then(async response => {
 
   buildTracklist();
   loadTrack(0, false);
+  audio.addEventListener('pause', () => setPlaying(false));
+  audio.addEventListener('playing', () => setPlaying(true));
 
   playBtn.addEventListener('click', () => {
     if (audio.paused) {
@@ -368,6 +370,7 @@ fetch('/api/projects').then(async response => {
     durTime.textContent = fmt(audio.duration);
   });
   audio.addEventListener('error', () => {
+    trackTitle.textContent = 'Track unavailable';
     setPlaying(false);
   });
   audio.addEventListener('ended', () => { if (!repeated) playNext(); });

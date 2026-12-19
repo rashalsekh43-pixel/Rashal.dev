@@ -65,7 +65,7 @@ header a:last-child { margin-top: 2.6em; }
 .index { position: absolute; top: 26%; }
 .index h2 { font-size: inherit; margin-bottom: 2.5em; }
 .index h2 span { margin-left: .8em; }
-.index a { display: flex; align-items: center; min-height: 1.75em; transition: transform .35s; }
+.index a { display: flex; align-items: center; min-height: max(1.75em,18px); transition: transform .35s; }
 .index a span { width: max(3em,3.5vw); }
 .index a.selected { transform: translateX(.45em); text-decoration: underline; text-underline-offset: .24em; }
 .film {
@@ -153,8 +153,9 @@ form :is(input,textarea) { display: block; border-bottom: 1px solid; width: 100%
   .film span { display: block; z-index: 1; background: white; padding-top: 2px; }
   .film .rashal,.film .receipt { transform: none; }
   footer { margin-top: 3em; font-size: clamp(8px,2.2vw,12px); }
-  .scene .rashal { --zoom: 1.65; transform-origin: 50% 98%; }
+  .scene .rashal { --zoom: 1.65; transform-origin: 50% 104%; }
   #heading { font-size: 7vw; }
+  .close { min-height: 40px; }
   dialog { height: var(--height); }
 }
 @media (prefers-reduced-motion: reduce) {

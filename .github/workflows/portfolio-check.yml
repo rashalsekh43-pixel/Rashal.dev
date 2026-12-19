@@ -1,5 +1,6 @@
 name: Portfolio checks
 on:
+  pull_request:
   push:
     branches: [redesign/editorial-portfolio]
 permissions:
@@ -16,11 +17,9 @@ jobs:
           npm install --prefix "$RUNNER_TEMP" playwright-core@1.56.1
           python3 -m http.server 4173 --bind 127.0.0.1 &
           NODE_PATH="$RUNNER_TEMP/node_modules" node tests/portfolio.cjs
-      - if: always()
-        run: |
-          for size in 1280 1440 390 320; do
-            echo "CAPTURE-$size"
-            base64 -w 4000 "$size.jpg"
-            echo
-            echo "END-$size"
-          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-layouts
+          path: '*.jpg'
+          retention-days: 5

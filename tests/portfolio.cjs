@@ -10,6 +10,8 @@ const assert = require('node:assert/strict');
     page.on('pageerror', e => errors.push(e.message));
     await page.route('https://api.staticforms.dev/**', route =>
       route.fulfill({json: {success: true}, headers: {'Access-Control-Allow-Origin': '*'}}));
+    await page.route('**/api/projects', route =>
+      route.fulfill({json: [{title:'API test', tags:['HTML'], code_url:'https://github.com/'}]}));
     await page.goto('http://127.0.0.1:4173/');
     await page.waitForTimeout(1200);
     for (const [width,height] of [[1280,960],[1440,810],[390,844],[320,568]]) {
@@ -38,7 +40,14 @@ const assert = require('node:assert/strict');
       await page.waitForFunction(i=>location.hash===document.querySelectorAll('.film a')[(i+1)%5].hash,i);
       await page.click('.close');
     }
+    await rows.first().focus();
+    await page.keyboard.press('ArrowDown');
+    assert(await rows.nth(1).evaluate(a => document.activeElement === a));
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#panel[open]');
+    await page.keyboard.press('Escape');
     await page.click('header a[href="#about"]');
+    await page.waitForSelector('#more a');
     await page.click('#bio a[href="#contact"]');
     await page.fill('#contactName','Test');
     await page.fill('#contactEmail','test@example.com');
@@ -55,6 +64,10 @@ const assert = require('node:assert/strict');
     await page.click('#vibeBtn');
     await page.click('#playerClose');
     assert(await page.locator('audio').evaluate(a=>a.paused));
+    for (const file of ['legal-hub','cookie-policy','refund-policy','privacy-policy','terms','serious']) {
+      await page.goto('http://127.0.0.1:4173/'+file+'.html');
+      assert(await page.locator('a[href^="index.html"]').count());
+    }
     assert.deepEqual(errors,[]);
     console.log('Passed portfolio browser checks');
   } finally {
