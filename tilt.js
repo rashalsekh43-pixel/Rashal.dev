@@ -8,7 +8,19 @@
   const sensor = window.DeviceOrientationEvent;
   if (!sensor || !window.isSecureContext) return;
 
-  let enabled = false;
+  const preference = 'rashal.tilt';
+  const needsPermission = typeof sensor.requestPermission === 'function';
+  let wanted = true;
+  try {
+    wanted = localStorage.getItem(preference) !== 'off';
+  } catch { /* Storage can be disabled in private browsing. */ }
+  let permitted = !needsPermission;
+
+  function updateButton() {
+    const active = wanted && permitted && !button.hidden;
+    button.setAttribute('aria-pressed', active);
+    button.querySelector('span').textContent = active ? 'Tilt on' : 'Tilt';
+  }
   let base;
   let frame;
   let timeout;
@@ -35,6 +47,11 @@
   function orient({beta, gamma}) {
     if (!Number.isFinite(beta) || !Number.isFinite(gamma)) return;
     clearTimeout(timeout);
+    if (!permitted) {
+      // A returning browser may already deliver readings without a new prompt.
+      permitted = true;
+      updateButton();
+    }
     const angle = (screen.orientation?.angle ?? window.orientation ?? 0) * rad;
     const roll = Math.cos(beta * rad) * Math.sin(gamma * rad);
     const pitch = Math.sin(beta * rad);
@@ -63,30 +80,33 @@
     scene.style.removeProperty('--dy');
     scene.classList.remove('motion');
     button.hidden = reduced.matches || !(touch.matches || navigator.maxTouchPoints);
-    if (button.hidden) enabled = false;
-    button.setAttribute('aria-pressed', enabled);
-    button.querySelector('span').textContent = enabled ? 'Tilt on' : 'Tilt';
-    if (!enabled || document.hidden || document.querySelector('dialog[open]')) return;
+    updateButton();
+    if (button.hidden || !wanted || document.hidden || document.querySelector('dialog[open]')) return;
     window.addEventListener('deviceorientation', orient);
-    timeout = setTimeout(() => {
-      enabled = false;
-      refresh();
-      message('No tilt signal. Check motion access in your browser settings.');
-    }, 4000);
   }
 
   button.onclick = async () => {
     message('');
     button.disabled = true;
     try {
-      if (!enabled && typeof sensor.requestPermission === 'function') {
+      const turnOn = !wanted || !permitted;
+      if (turnOn && needsPermission && !permitted) {
         if (await sensor.requestPermission() !== 'granted') {
           message('Allow motion access to use tilt.');
           return;
         }
+        permitted = true;
       }
-      enabled = !enabled;
+      wanted = turnOn;
+      try {
+        localStorage.setItem(preference, wanted ? 'on' : 'off');
+      } catch { /* Still allow toggling for this visit. */ }
       refresh();
+      if (wanted) {
+        timeout = setTimeout(() => {
+          message('No tilt signal. Check motion access in your browser settings.');
+        }, 4000);
+      }
     } catch {
       message('Motion access is unavailable in this browser.');
     } finally {
