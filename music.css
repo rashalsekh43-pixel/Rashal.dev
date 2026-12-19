@@ -60,3 +60,9 @@
   #retroPlayer #query { flex-basis: 100%; }
   #songSearch button { width: 100%; }
 }
+.local-fallback { display: block; color: #b8defe; font-weight: bold; text-align: left; }
+.local-result { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px; text-align: left; font-weight: bold; }
+.local-result small { text-align: right; font-weight: 400; color: #a6d3ff; }
+.local-result:focus-visible { outline-offset: -3px; }
+#openMusic { text-decoration: underline; text-underline-offset: 3px; }
+#results:not(:empty) { margin-bottom: 10px; }

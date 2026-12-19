@@ -69,6 +69,7 @@
   }
 
   async function select(item) {
+    clearResults();
     stop();
     search?.abort();
     const current = generation;
@@ -83,6 +84,18 @@
       status.textContent = [101, 150].includes(event.data)
         ? 'Embedding disabled. Open this track on YouTube Music.'
         : 'Can’t play here. Try YouTube Music or My collection.';
+      const local = [...dialog.querySelectorAll('.retro-track')].find(button =>
+        button.querySelector('.retro-track-name').textContent === active.title);
+      if (local) {
+        const fallback = document.createElement('button');
+        fallback.className = 'local-fallback';
+        fallback.textContent = 'Play ' + active.title + ' from My collection';
+        fallback.onclick = () => {
+          switchSource(true);
+          local.click();
+        };
+        status.append(fallback);
+      }
     };
     try {
       const YT = await loadApi();
@@ -149,6 +162,7 @@
         song = item;
         queue.push(song);
       }
+      switchSource(false);
       select(song);
     };
     const action = document.createElement('button');
@@ -175,13 +189,59 @@
     byId('queue').replaceChildren(...queue.map((song, i) => row(song, i, false)));
   }
 
+  const input = byId('query');
+  const tracks = [...dialog.querySelectorAll('.retro-track')];
+
+  function clearResults() {
+    search?.abort();
+    input.value = '';
+    results.replaceChildren();
+    external.textContent = 'YouTube Music';
+    external.href = 'https://music.youtube.com/';
+  }
+
+  function filterCollection() {
+    search?.abort();
+    results.replaceChildren();
+    const text = input.value.trim().toLowerCase();
+    if (!text || /^https?:/i.test(text)) {
+      external.textContent = 'YouTube Music';
+      external.href = 'https://music.youtube.com/';
+      status.textContent = text ? 'Press Search to load this link.' : 'Search by title or artist.';
+      return;
+    }
+    external.href = 'https://music.youtube.com/search?q=' + encodeURIComponent(text.slice(0, 100));
+    external.textContent = 'Search YouTube Music';
+    for (const track of tracks) {
+      const title = track.querySelector('.retro-track-name').textContent;
+      const name = (title + ' Seedhe Maut').toLowerCase();
+      if (!text.split(/\s+/).every(word => name.includes(word))) continue;
+      const play = document.createElement('button');
+      play.className = 'local-result';
+      play.textContent = title;
+      const label = document.createElement('small');
+      label.textContent = 'Play from My collection';
+      play.append(label);
+      play.onclick = () => {
+        clearResults();
+        switchSource(true);
+        track.click();
+        status.textContent = 'Search by title or artist.';
+        byId('retroPlay').focus();
+      };
+      results.append(play);
+    }
+    status.textContent = results.childElementCount ? 'My collection' : 'No local matches. Search online.';
+  }
+
+  input.addEventListener('input', filterCollection);
+
   function reset() {
     search?.abort();
     stop();
     queue = initial.slice();
-    byId('query').value = '';
-    results.replaceChildren();
-    status.textContent = 'Choose a track or paste a playlist link.';
+    clearResults();
+    status.textContent = 'Search by title or artist.';
     external.href = 'https://music.youtube.com/';
     renderQueue();
   }
@@ -189,8 +249,8 @@
   byId('songSearch').onsubmit = async event => {
     event.preventDefault();
     search?.abort();
-    results.replaceChildren();
-    const text = byId('query').value.trim();
+    filterCollection();
+    const text = input.value.trim();
     if (!text) return;
     if (/^https?:/i.test(text)) {
       let item;
@@ -199,6 +259,8 @@
         status.textContent = 'Paste a valid YouTube song or playlist link.';
         return;
       }
+      clearResults();
+      switchSource(false);
       const existing = queue.find(song => key(song) === key(item));
       if (!existing) queue.unshift(item);
       select(existing || item);
@@ -212,7 +274,7 @@
     search = new AbortController();
     const {signal} = search;
     let songs = local;
-    let message = 'Open YouTube Music to search more, then paste a link.';
+    let message = 'For more songs, search YouTube Music and paste a share link.';
     try {
       const response = await fetch('/api/music?q=' + query, {signal});
       if (response.ok && response.headers.get('content-type')?.includes('application/json')) {
@@ -225,16 +287,17 @@
     } catch { /* The collection and external search still work offline. */ }
     if (signal.aborted) return;
     status.textContent = message;
-    results.replaceChildren(...songs.map((song, i) => row(song, i, true)));
+    results.append(...songs.map((song, i) => row(song, i, true)));
   };
 
   function switchSource(local) {
     if (local === online.hidden) return;
+    clearResults();
     if (local) {
       search?.abort();
       stop();
       renderQueue();
-      status.textContent = 'Choose a track or paste a playlist link.';
+      status.textContent = 'Search by title or artist.';
     } else audio.pause();
     online.hidden = local;
     byId('collection').hidden = !local;
@@ -246,10 +309,10 @@
   byId('onlineBtn').onclick = () => switchSource(false);
   byId('resetQueue').onclick = reset;
   dialog.addEventListener('close', () => {
-    search?.abort();
+    clearResults();
     stop();
     renderQueue();
-    status.textContent = 'Choose a track or paste a playlist link.';
+    status.textContent = 'Search by title or artist.';
   });
   renderQueue();
 })();

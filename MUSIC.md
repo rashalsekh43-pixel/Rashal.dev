@@ -8,7 +8,7 @@ The starting queue, link playback and My collection need no credentials. Online 
 
 1. Enable YouTube Data API v3 in Google Cloud. Restrict a server API key to that API and set a quota appropriate for public searches.
 2. In Cloudflare Pages settings for rashal-dev, add YOUTUBE_API_KEY as an encrypted secret for the desired deployment environment. Redeploy with the repository root as the Pages project root.
-3. Search for a song in the YouTube tab. Results are limited to embeddable music videos. Without the secret, searches match the initial queue and link to YouTube Music for more results.
+3. Search for a song in the YouTube tab. Results are limited to embeddable music videos. Typing filters all 12 local tracks. Without the secret, submitting also matches the starting queue and offers a YouTube Music search link for more results.
 
 The public GET /api/music endpoint uses the project's search quota. Configure Cloudflare rate limiting for this path before enabling public search. For local Pages development keep the key in .dev.vars outside the served directory or use Wrangler secrets. Never include credentials in frontend files.
 

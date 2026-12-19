@@ -147,17 +147,17 @@
         <button id="onlineBtn" aria-pressed="true">YouTube</button>
         <button id="localBtn" aria-pressed="false">My collection</button>
       </div>
-      <div id="online">
         <form id="songSearch">
-          <input id="query" type="search" placeholder="Song, artist or YouTube link" aria-label="Song, artist or YouTube Music link" maxlength="1024" required>
+          <input id="query" type="search" placeholder="Search songs or paste a link" aria-label="Song, artist or YouTube Music link" maxlength="1024" required>
           <button>Search</button>
         </form>
         <div class="music-info">
-          <span id="musicStatus" role="status">Choose a track or paste a playlist link.</span>
+          <span id="musicStatus" role="status">Search by title or artist.</span>
           <a id="openMusic" href="https://music.youtube.com/" target="_blank" rel="noopener">YouTube Music</a>
         </div>
-        <div id="screen" hidden></div>
         <div id="results"></div>
+      <div id="online">
+        <div id="screen" hidden></div>
         <div class="queue-head"><h3>Play queue</h3><button id="resetQueue">Reset</button></div>
         <div id="queue"></div>
       </div>

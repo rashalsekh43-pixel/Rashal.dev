@@ -94,6 +94,12 @@ const assert = require('node:assert/strict');
     await page.waitForFunction(()=>window.options?.playerVars.list === 'PL1234567890');
     await page.click('#resetQueue');
     await page.route('**/api/music?*', route=>route.fulfill({json:{configured:false}}));
+    await page.fill('#query','seedhe maut');
+    assert.equal(await page.locator('.local-result').count(),12);
+    await page.fill('#query','maut akatsuki');
+    await page.click('.local-result');
+    await page.waitForFunction(()=>!document.querySelector('audio').paused);
+    await page.click('#onlineBtn');
     await submit('Nanchaku');
     await page.waitForSelector('#results .song');
     assert.equal(await page.locator('#results .song').count(),1);
@@ -106,6 +112,12 @@ const assert = require('node:assert/strict');
     await page.click('[aria-label="Remove Test song"]');
     await page.click('#queue button');
     await page.waitForSelector('#screen');
+    await page.evaluate(()=>window.options.events.onError({data:150}));
+    await page.click('.local-fallback');
+    await page.waitForFunction(()=>!document.querySelector('audio').paused);
+    assert.equal(await page.textContent('#retroTrackTitle'), 'KHATTA FLOW');
+    await page.click('#onlineBtn');
+    assert(await page.locator('audio').evaluate(a=>a.paused));
     await page.click('#localBtn');
     assert(await page.evaluate(()=>window.options === null));
     await page.click('#retroPlay');
@@ -132,16 +144,15 @@ const assert = require('node:assert/strict');
       });
       await live.goto('http://127.0.0.1:4173/');
       await live.click('#vibeBtn');
-      for (const id of ['qVcHlaFZf6A','3beb3HXqCms','De9VIp37CjY','VEQ-XJWiQMM','Q5r9-k7xYGw','M7lc1UVf-VE']) {
-        console.log('Checking YouTube embed', id);
-        await live.fill('#query','https://music.youtube.com/watch?v='+id);
-        await live.click('#songSearch button');
-        try {
-          await live.waitForFunction(() =>
-            !document.querySelector('#musicStatus').textContent.startsWith('Connecting'),
-            null, {timeout: 14000});
-          console.log('YouTube result',id,await live.textContent('#musicStatus'));
-        } catch { console.log('::warning::YouTube embed timed out',id); }
+      await live.click('#queue button');
+      try {
+        await live.waitForFunction(() =>
+          document.querySelector('#musicStatus').textContent.includes('Press play'),
+          null, {timeout: 15000});
+        console.log('Live YouTube player ready', await live.locator('#screen iframe').boundingBox());
+      } catch {
+        console.log('::warning::Live YouTube player unavailable on this runner',
+          await live.textContent('#musicStatus'), await live.locator('#screen iframe').count());
       }
     }
   } finally {
