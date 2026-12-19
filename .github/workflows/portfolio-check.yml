@@ -1,0 +1,21 @@
+name: Portfolio checks
+on:
+  push:
+    branches: [redesign/editorial-portfolio]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Capture public project homepages
+        run: |
+          for site in moneta-d4t influead rashal-dev mashrahighschool recipt-studio; do
+            timeout 35 google-chrome --headless --disable-gpu --hide-scrollbars --window-size=1360,900 --virtual-time-budget=4500 --screenshot="$site.png" "https://$site.pages.dev/" 2>/dev/null || continue
+            convert "$site.png" -quality 79 "$site.webp"
+            echo "CAPTURE-$site"
+            base64 -w 4000 "$site.webp"
+            echo
+            echo "END-$site"
+          done
