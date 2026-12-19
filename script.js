@@ -1,79 +1,178 @@
-// ===== TYPED ROLE =====
-(function () {
-  const roles = [
-    'Creative Developer',
-    'UI / UX Designer',
-    'Front-End Engineer',
-    'Digital Artist',
-  ];
-  const el = document.getElementById('typedRole');
-  let ri = 0, ci = 0, deleting = false;
+'use strict';
 
-  function type() {
-    const word = roles[ri];
-    if (!deleting) {
-      el.textContent = word.slice(0, ++ci);
-      if (ci === word.length) { deleting = true; setTimeout(type, 1800); return; }
-    } else {
-      el.textContent = word.slice(0, --ci);
-      if (ci === 0) { deleting = false; ri = (ri + 1) % roles.length; }
-    }
-    setTimeout(type, deleting ? 60 : 100);
+const projects = [
+  {
+    "id": "moneta",
+    "title": "Moneta",
+    "description": "Track spending, budgets and savings in a single dashboard. Moneta pairs transaction history with charts so you can see where your money goes.",
+    "stack": "JavaScript, Chart.js, Cloudflare Pages Functions, D1",
+    "live": "https://moneta-d4t.pages.dev/",
+    "code": "https://github.com/rashalsekh43-pixel/Moneta"
+  },
+  {
+    "id": "influead",
+    "title": "Influead",
+    "description": "A workspace for creators and brands. Campaign briefs, deliverables and payments sit together, with separate starting points for each side of a collaboration.",
+    "stack": "HTML, CSS, JavaScript, Vite, Supabase",
+    "live": "https://influead.pages.dev/",
+    "code": "https://github.com/rashalsekh43-pixel/Influead"
+  },
+  {
+    "id": "rashal",
+    "title": "Rashal.dev",
+    "description": "My personal portfolio brings selected work and music together. The original design paired bold typography with a custom player for my Seedhe Maut playlist. This edition keeps the player tucked into the project index.",
+    "stack": "HTML, CSS, JavaScript, Static Forms, Cloudflare Pages",
+    "live": "https://rashal-dev.pages.dev/",
+    "code": "https://github.com/rashalsekh43-pixel/Rashal.dev"
+  },
+  {
+    "id": "mashra",
+    "title": "Mashra High School",
+    "description": "A school website for families and students. Visitors can explore the campus, read school notices and download exam schedules without signing in.",
+    "stack": "JavaScript, Cloudflare Pages Functions, GitHub Issues",
+    "live": "https://mashrahighschool.pages.dev/",
+    "code": "https://github.com/rashalsekh43-pixel/MashraHighSchool"
+  },
+  {
+    "id": "receipt",
+    "title": "Receipt Studio",
+    "description": "Build a receipt from a template, choose the fields you need and save the layout for next time. Offline storage keeps receipts available for printing and sharing.",
+    "stack": "HTML, CSS, JavaScript, Service Worker",
+    "live": "https://recipt-studio.pages.dev/",
+    "code": "https://github.com/rashalsekh43-pixel/Recipt.Studio.final"
   }
-  type();
-})();
+];
 
-// ===== HAMBURGER MENU =====
-(function () {
-  const toggle = document.getElementById('navToggle');
-  const links  = document.getElementById('navLinks');
-  if (!toggle || !links) return;
+const clock = document.querySelector('time');
+const ist = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Kolkata', timeStyle: 'medium'
+});
+function tick() {
+  clock.textContent = ist.format(new Date()) + ' IST';
+}
+tick();
+setInterval(tick, 1000);
 
-  toggle.addEventListener('click', () => {
-    const open = links.classList.toggle('open');
-    toggle.classList.toggle('open', open);
-    toggle.setAttribute('aria-expanded', String(open));
-    document.body.style.overflow = open ? 'hidden' : '';
+const panel = document.querySelector('#panel');
+const heading = document.querySelector('#heading');
+const detail = document.querySelector('#detail');
+const rows = [...document.querySelectorAll('.index a')];
+const strips = [...document.querySelectorAll('.film a')];
+const backgrounds = document.querySelectorAll('.scene img');
+
+function select(index) {
+  rows.forEach((row, i) => {
+    row.classList.toggle('selected', index === i);
+    strips[i].classList.toggle('selected', index === i);
+    backgrounds[i].classList.toggle('selected', index === i);
   });
+}
 
-  links.querySelectorAll('.nav-link').forEach(link => {
-    link.addEventListener('click', () => {
-      links.classList.remove('open');
-      toggle.classList.remove('open');
-      toggle.setAttribute('aria-expanded', 'false');
-      document.body.style.overflow = '';
+for (const group of [rows, strips]) {
+  group.forEach((link, i) => {
+    link.addEventListener('pointerenter', () => select(i));
+    link.addEventListener('focus', () => select(i));
+    link.addEventListener('keydown', event => {
+      const offset = {ArrowUp: -1, ArrowDown: 1}[event.key];
+      if (!offset) return;
+      event.preventDefault();
+      group[(i + offset + group.length) % group.length].focus();
     });
   });
-})();
+}
 
-// ===== NAVBAR ACTIVE ON SCROLL =====
-(function () {
-  const tabs = document.querySelectorAll('.nav-link');
-  const sections = document.querySelectorAll('section[id]');
-  window.addEventListener('scroll', () => {
-    let current = '';
-    sections.forEach(s => {
-      if (window.scrollY >= s.offsetTop - 120) current = s.id;
-    });
-    tabs.forEach(t => {
-      t.classList.toggle('active', t.getAttribute('href') === '#' + current);
-    });
-  });
-})();
+function element(tag, text, className = '') {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = className;
+  return node;
+}
 
-// ===== SKILL BAR INTERSECTION OBSERVER =====
-(function () {
-  const fills = document.querySelectorAll('.skill-fill');
-  const obs = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) entry.target.style.animationPlayState = 'running';
-    });
-  }, { threshold: 0.3 });
-  fills.forEach(f => {
-    f.style.animationPlayState = 'paused';
-    obs.observe(f);
-  });
-})();
+function showProject(project) {
+  const {id, title, description, stack, live, code} = project;
+  const index = projects.indexOf(project);
+  heading.textContent = title;
+  detail.append(element('p', description), element('p', stack, 'stack'));
+  const links = element('div', '', 'links');
+  for (const [label, url] of [['Live demo ↗', live], ['GitHub ↗', code]]) {
+    if (!/^https?:\/\//i.test(url)) continue;
+    const link = element('a', label);
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    links.append(link);
+  }
+  detail.append(links);
+  if (index >= strips.length) return;
+  select(index);
+  const next = element('a', 'Next project →');
+  next.href = strips[(index + 1) % strips.length].hash;
+  links.append(next);
+  const preview = element('a', '');
+  preview.href = 'images/' + id + '.webp';
+  const shot = new Image(1360, 900);
+  shot.src = preview.href;
+  shot.alt = 'Enlarge ' + title + (id === 'rashal' ? ' original homepage' : ' screenshot');
+  preview.append(shot);
+  detail.append(preview);
+}
+
+const sections = {about: 'About', contact: 'Contact', skills: 'Skills', support: 'Music'};
+function route() {
+  const id = location.hash.slice(1);
+  const project = projects.find(item => item.id === id);
+  if (!project && !Object.hasOwn(sections, id)) {
+    panel.close();
+    if (id === 'projects') strips[0].focus();
+    return;
+  }
+  detail.replaceChildren();
+  for (const section of panel.querySelectorAll('section')) {
+    section.hidden = section.id !== (id === 'about' ? 'bio' : id);
+  }
+  if (project) showProject(project);
+  else heading.textContent = sections[id];
+  if (!panel.open) panel.showModal();
+  panel.scrollTop = 0;
+  heading.focus({preventScroll: true});
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    heading.animate([{opacity: 0, transform: 'translateY(6px)'}, {opacity: 1}], 300);
+  }
+}
+
+function dismiss() {
+  history.replaceState(null, '', location.pathname + location.search);
+  panel.close();
+}
+panel.querySelector('.close').addEventListener('click', dismiss);
+panel.addEventListener('cancel', dismiss);
+panel.addEventListener('keydown', event => {
+  const index = strips.findIndex(link => link.hash === location.hash);
+  const offset = {ArrowLeft: -1, ArrowRight: 1}[event.key];
+  if (index >= 0 && offset) location.hash = strips[(index + offset + strips.length) % strips.length].hash;
+});
+window.addEventListener('hashchange', route);
+route();
+
+// The Express version can supplement the static selection. Pages may serve HTML here.
+fetch('/api/projects').then(async response => {
+  if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return;
+  const items = await response.json();
+  if (!Array.isArray(items)) return;
+  const more = document.querySelector('#more');
+  for (const item of items) {
+    if (!item?.title || projects.some(p => p.title === item.title)) continue;
+    if (!more.childElementCount) more.append(element('h3', 'More projects'));
+    const id = 'work-' + projects.length;
+    projects.push({id, title: item.title, description: item.description,
+      stack: Array.isArray(item.tags) ? item.tags.join(', ') : '',
+      live: item.live_url, code: item.code_url});
+    const link = element('a', item.title);
+    link.href = '#' + id;
+    more.append(link);
+    if (location.hash === link.hash) route();
+  }
+}).catch(() => { /* Static projects remain available offline. */ });
 
 // ===== CONTACT FORM =====
 (function () {
@@ -82,7 +181,6 @@
   const status = document.getElementById('formStatus');
   if (!form) return;
 
-  document.getElementById('formRedirect').value = window.location.href;
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -92,8 +190,8 @@
     status.className = 'form-status';
 
     const payload = {
-      accessKey: 'sf_9052ce3189767b862cdffd0c',
-      name:      form.name.value.trim(),
+      accessKey: form.elements.accessKey.value,
+      name:      form.elements.name.value.trim(),
       email:     form.email.value.trim(),
       message:   form.message.value.trim(),
     };
@@ -123,64 +221,9 @@
   });
 })();
 
-// ===== PROJECTS — append projects managed by the API to the featured cards =====
-(function () {
-  const grid = document.getElementById('projectsGrid');
-  if (!grid) return;
-
-  fetch('/api/projects')
-    .then(r => r.ok ? r.json() : Promise.reject())
-    .then(projects => {
-      if (!projects.length) return;
-      const colors = ['--red', '--yellow', '--violet'];
-      grid.insertAdjacentHTML('beforeend', projects.map((p, i) => `
-        <div class="neo-card project-card">
-          <div class="thumb-placeholder thumb-placeholder${colors[i % 3]}"><span>${p.emoji || '\uD83C\uDF10'}</span></div>
-          <div class="project-body">
-            <h3 class="project-title">${p.title}</h3>
-            <p class="project-desc">${p.description}</p>
-            <div class="project-tags">${(p.tags || []).map(t => `<span class="ptag">${t}</span>`).join('')}</div>
-            <div class="project-links">
-              ${p.live_url ? `<a href="${p.live_url}" target="_blank" rel="noopener noreferrer" class="btn-primary small">Live \u2197</a>` : ''}
-              ${p.code_url ? `<a href="${p.code_url}" target="_blank" rel="noopener noreferrer" class="btn-outline small">Code</a>` : ''}
-            </div>
-          </div>
-        </div>`).join(''));
-    })
-    .catch(() => {});
-})();
-
-// ===== SUPPORT — UPI COPY =====
-(function () {
-  const copyBtn = document.getElementById('copyUpi');
-  const upiEl   = document.getElementById('upiId');
-  if (!copyBtn || !upiEl) return;
-  const upiId = upiEl.textContent.trim();
-
-  copyBtn.addEventListener('click', () => {
-    const fallback = () => {
-      const el = document.createElement('textarea');
-      el.value = upiId;
-      el.style.cssText = 'position:fixed;opacity:0';
-      document.body.appendChild(el);
-      el.select();
-      document.execCommand('copy');
-      document.body.removeChild(el);
-    };
-    (navigator.clipboard ? navigator.clipboard.writeText(upiId) : Promise.reject())
-      .catch(fallback)
-      .finally(() => {
-        copyBtn.textContent = 'Copied!';
-        copyBtn.classList.add('copied');
-        setTimeout(() => { copyBtn.textContent = 'Copy'; copyBtn.classList.remove('copied'); }, 2000);
-      });
-  });
-})();
-
 // ===== RETRO MUSIC PLAYER =====
 (function () {
   const player     = document.getElementById('retroPlayer');
-  const pill       = document.getElementById('retroPill');
   const vibeBtn    = document.getElementById('vibeBtn');
   const closeBtn   = document.getElementById('playerClose');
   const minBtn     = document.getElementById('playerMinimise');
@@ -226,10 +269,10 @@
 
   function buildTracklist() {
     tracklist.innerHTML = tracks.map((t, i) =>
-      '<div class="retro-track' + (i === current ? ' active' : '') + '" data-index="' + i + '">' +
+      '<button class="retro-track' + (i === current ? ' active' : '') + '" data-index="' + i + '">' +
         '<span class="retro-track-num">' + String(i + 1).padStart(2, '0') + '</span>' +
         '<span class="retro-track-name">' + t.name + '</span>' +
-      '</div>'
+      '</button>'
     ).join('');
     tracklist.querySelectorAll('.retro-track').forEach(el => {
       el.addEventListener('click', () => loadTrack(+el.dataset.index, true));
@@ -270,6 +313,8 @@
   }
 
   function setPlaying(playing) {
+    vibeBtn.textContent = playing ? 'Music • On' : 'Music';
+    playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
     playBtn.textContent = playing ? '\u23F8' : '\u25B6';
     player.classList.toggle('paused', !playing);
   }
@@ -306,12 +351,12 @@
   prevBtn.addEventListener('click', playPrev);
   shuffleBtn.addEventListener('click', () => {
     shuffled = !shuffled;
-    shuffleBtn.classList.toggle('active', shuffled);
+    shuffleBtn.setAttribute('aria-pressed', shuffled);
   });
   repeatBtn.addEventListener('click', () => {
     repeated = !repeated;
     audio.loop = repeated;
-    repeatBtn.classList.toggle('active', repeated);
+    repeatBtn.setAttribute('aria-pressed', repeated);
   });
 
   audio.addEventListener('timeupdate', () => {
@@ -332,13 +377,11 @@
   });
   volSlider.addEventListener('input', () => { audio.volume = +volSlider.value; });
 
-  vibeBtn.addEventListener('click',  () => { player.hidden = false; pill.hidden = true; });
-  pill.addEventListener('click',     () => { player.hidden = false; pill.hidden = true; });
-  minBtn.addEventListener('click',   () => { player.hidden = true;  pill.hidden = false; });
+  vibeBtn.addEventListener('click', () => player.showModal());
+  minBtn.addEventListener('click', () => player.close());
   closeBtn.addEventListener('click', () => {
     audio.pause();
     setPlaying(false);
-    player.hidden = true;
-    pill.hidden   = true;
+    player.close();
   });
 })();

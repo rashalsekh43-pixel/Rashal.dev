@@ -5,25 +5,22 @@ on:
 permissions:
   contents: read
 jobs:
-  optimize:
+  chrome:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - run: |
-          npm install --prefix "$RUNNER_TEMP" sharp@0.34.5
-          NODE_PATH="$RUNNER_TEMP/node_modules" node <<'NODE'
-          const sharp = require('sharp')
-          async function save(id, img) {
-            const data = await img.greyscale().webp({quality:82}).toBuffer()
-            console.log('CAPTURE-'+id)
-            console.log(data.toString('base64').match(/.{1,4000}/g).join('\n'))
-            console.log('END-'+id)
-          }
-          ;(async () => {
-            await save('portrait',sharp('rashal hr main].png').resize({width:1680,withoutEnlargement:true}))
-            await save('graph',sharp('images/moneta.webp').extract({left:26,top:588,width:647,height:280}))
-            await save('paper',sharp('images/receipt.webp').extract({left:821,top:413,width:388,height:407}).rotate(-18,{background:'#bcbcbc'}).linear(3,-510))
-          })()
-          NODE
+          npm install --prefix "$RUNNER_TEMP" playwright-core@1.56.1
+          python3 -m http.server 4173 --bind 127.0.0.1 &
+          NODE_PATH="$RUNNER_TEMP/node_modules" node tests/portfolio.cjs
+      - if: always()
+        run: |
+          for size in 1280 1440 390 320; do
+            echo "CAPTURE-$size"
+            base64 -w 4000 "$size.jpg"
+            echo
+            echo "END-$size"
+          done
