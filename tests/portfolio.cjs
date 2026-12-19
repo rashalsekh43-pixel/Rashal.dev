@@ -132,6 +132,32 @@ const assert = require('node:assert/strict');
       assert(await page.locator('a[href^="index.html"]').count());
     }
     assert.deepEqual(errors,[]);
+    const phone = await browser.newPage({hasTouch:true, viewport:{width:390,height:844}});
+    await phone.addInitScript(() => {
+      window.DeviceOrientationEvent.requestPermission = async () => window.permission;
+    });
+    await phone.goto('http://127.0.0.1:4173/');
+    await phone.evaluate(()=>window.permission='denied');
+    await phone.click('#tilt');
+    assert.equal(await phone.getAttribute('#tilt','aria-pressed'), 'false');
+    await phone.evaluate(()=>window.permission='granted');
+    await phone.click('#tilt');
+    await phone.evaluate(()=>{
+      for (const [beta,gamma] of [[30,0],[48,18]]) {
+        window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta,gamma}));
+      }
+    });
+    await phone.waitForFunction(()=>Math.abs(parseFloat(document.querySelector('main').style.getPropertyValue('--dx')))>3);
+    await phone.waitForTimeout(550);
+    await phone.screenshot({path:'tilt.jpg'});
+    await phone.click('#vibeBtn');
+    assert.equal(await phone.locator('main.motion').count(),0);
+    await phone.click('#playerClose');
+    await phone.click('#tilt');
+    assert.equal(await phone.getAttribute('#tilt','aria-pressed'),'false');
+    await phone.emulateMedia({reducedMotion:'reduce'});
+    await phone.waitForSelector('#tilt',{state:'hidden'});
+    await phone.close();
     console.log('Passed portfolio browser checks');
     if (process.env.CI) {
       // Check integration with the live provider separately from deterministic tests.
