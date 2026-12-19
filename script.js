@@ -104,9 +104,12 @@ function showProject(project) {
   detail.append(preview);
 }
 
-const sections = {projects: 'Projects', about: 'About', contact: 'Contact', skills: 'Skills', support: 'Music'};
+const sections = {projects: 'Projects', about: 'rashl.fr', contact: 'Contact', support: 'Music'};
 function route() {
-  const id = location.hash.slice(1);
+  const skills = location.hash === '#skills';
+  const id = skills ? 'about' : location.hash.slice(1);
+  document.getElementById('skills').open = skills;
+  document.getElementById('postViewer').close();
   const project = projects.find(item => item.id === id);
   if (!project && !Object.hasOwn(sections, id)) {
     panel.close();
@@ -121,6 +124,7 @@ function route() {
   if (!panel.open) panel.showModal();
   panel.scrollTop = 0;
   heading.focus({preventScroll: true});
+  if (skills) document.querySelector('#skills summary').focus();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     heading.animate([{opacity: 0, transform: 'translateY(6px)'}, {opacity: 1}], 300);
   }

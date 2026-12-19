@@ -11,6 +11,8 @@
   <link rel="preload" href="images/metro.webp" as="image">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
+  <link rel="stylesheet" href="profile.css">
+  <script src="profile.js" defer></script>
   <script src="tilt.js" defer></script>
   <script src="music.js" defer></script>
   <link rel="stylesheet" href="music.css">
@@ -27,12 +29,16 @@
       </button>
       <span id="tiltNotice" role="status"></span>
       <a class="brand" href="#about">RASHAL.DEV</a>
-      <a href="#about" class="profile glass">
-        <img src="images/portrait.webp" alt="" width="40" height="40">
-        <span class="status">Available for work</span>
-        <strong>Rashal Sekh — Frontend Developer</strong>
-        <span>I design interfaces and build responsive websites with React, TypeScript and CSS.</span>
-        <span class="meta"><span>About me <svg class="arrow" aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></span> <time aria-label="Indian Standard Time"></time></span>
+      <a href="#about" class="profile glass" aria-label="Open Rashal Sekh’s profile">
+        <span class="identity">
+          <span class="avatar"><img src="images/portrait.webp" alt="" width="64" height="64"></span>
+          <span><strong>rashl.fr</strong><span class="status">Available for work</span></span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r=".5"/>
+          </svg>
+        </span>
+        <span><b>Rashal Sekh</b> · Frontend developer &amp; designer</span>
+        <span class="meta"><b>View profile</b><time aria-label="Indian Standard Time"></time></span>
       </a>
     </header>
     <svg class="art" viewBox="0 0 1280 960" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke-linecap="round">
@@ -84,28 +90,43 @@
       <a href="#receipt"><img src="images/receipt.webp" alt="" loading="lazy">05 &nbsp; Receipt Studio <svg class="arrow" aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>
     </section>
     <section id="bio" hidden>
-      <p>I'm Rashal Sekh, a frontend developer and designer. I build interfaces with HTML, CSS, JavaScript, React and TypeScript. I love working on the details, from typography to the way a page moves.</p>
-      <div class="links">
-        <a href="#contact">Get in touch <svg class="arrow" aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>
-        <a href="#skills">Skills</a>
-        <a href="#projects">Projects</a>
+      <div class="identity">
+        <span class="avatar"><img src="images/portrait.webp" alt="" width="64" height="64"></span>
+        <div class="stats">
+          <span><b id="totalPosts"></b>Posts</span>
+          <a href="#projects"><b id="totalWork"></b>Projects</a>
+          <button id="profileTracks"><b id="totalTracks"></b>Tracks</button>
+        </div>
+      </div>
+      <h3>Rashal Sekh</h3>
+      <div class="role">Frontend developer &amp; designer</div>
+      <p>I build websites with React, TypeScript and CSS. I love working on the details, from typography to the way a page moves.</p>
+      <div class="status">Available for work</div>
+      <a href="mailto:RashalWeb@outlook.com">RashalWeb@outlook.com</a>
+      <nav class="actions" aria-label="Profile actions">
+        <a href="https://instagram.com/rashl.fr" target="_blank" rel="noopener">Instagram</a>
+        <a href="#contact">Message</a>
         <a href="mailto:RashalWeb@outlook.com?subject=Resume%20request">Request résumé</a>
+      </nav>
+      <div class="social">
+        <a href="https://github.com/rashalsekh43-pixel">GitHub</a>
+        <a href="https://www.linkedin.com/in/rashal-sekh-y2008">LinkedIn</a>
+        <a href="serious.html">WhatsApp</a>
         <a href="#support">Music</a>
         <a href="legal-hub.html">Legal</a>
       </div>
-      <div class="links">
-        <a href="https://github.com/rashalsekh43-pixel">GitHub</a>
-        <a href="https://www.linkedin.com/in/rashal-sekh-y2008">LinkedIn</a>
-        <a href="https://instagram.com/rashl.fr">Instagram</a>
-        <a href="serious.html">WhatsApp</a>
-      </div>
+      <details id="skills">
+        <summary>Skills &amp; tools</summary>
+        <p>HTML, CSS, JavaScript, React, TypeScript</p>
+        <p>Figma, UI/UX, Photoshop, motion design</p>
+        <p>Git, GitHub, VS Code, Node.js, Tailwind</p>
+      </details>
       <div id="more"></div>
-    </section>
-    <section id="skills" hidden>
-      <p>HTML, CSS, JavaScript, React, TypeScript</p>
-      <p>Figma, UI/UX, Photoshop, motion design</p>
-      <p>Git, GitHub, VS Code, Node.js, Tailwind</p>
-      <a href="#about">← About</a>
+      <h4 class="post-title">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M1 1h14v14H1zM6 1v14m4-14v14M1 6h14M1 10h14"/></svg>
+        Posts
+      </h4>
+      <div id="postGrid"></div>
     </section>
     <section id="support" hidden>
       <a href="https://open.spotify.com/playlist/37i9dQZF1EJJDVlaAPdFYn?si=2fbde12394204d22">Open Spotify playlist <svg class="arrow" aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>
@@ -140,6 +161,19 @@
         </form>
       <a href="#about">← About</a>
     </section>
+  </dialog>
+  <dialog id="postViewer" aria-label="Profile post">
+    <div class="post-header">
+      <span class="avatar"><img src="images/portrait.webp" alt="" width="64" height="64"></span><b>rashl.fr</b>
+      <span id="pageNumber" aria-live="polite"></span>
+      <button id="exitPost" aria-label="Close post">×</button>
+    </div>
+    <img id="postImage" alt="">
+    <div class="post-header">
+      <button id="prevPost" aria-label="Previous post">←</button>
+      <span id="postCaption"></span>
+      <button id="nextPost" aria-label="Next post">→</button>
+    </div>
   </dialog>
   <dialog id="retroPlayer" aria-label="Music player">
     <div class="retro-player-inner">
