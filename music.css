@@ -1,68 +1,959 @@
 #retroPlayer {
-  width: min(94vw,620px);
+  width: min(94vw, 620px);
   height: fit-content;
   max-height: 92svh;
-  padding: clamp(14px,3vw,26px);
-  background: #101c30;
-  border: 1px solid #ffffff38;
-  color: #f7fbff;
+  padding: clamp(14px, 3vw, 26px);
+  background: #faf9f8;
+  border: 1px solid #ffffffaa;
+  color: #111111;
   box-shadow: 0 25px 70px #0006;
   font-size: 14px;
-  color-scheme: dark;
+  color-scheme: light;
 }
-#retroPlayer button { min-height: 42px; border-radius: 12px; text-decoration: none; }
-#retroPlayer button:hover { background-color: #ffffff1a; }
-.retro-logo { font-size: 26px; letter-spacing: -.06em; }
-.retro-logo::before { content: "♫"; color: #82cbff; margin-right: .45em; }
-.sources, #songSearch, .music-info, .queue-head, .song, .song button:first-child, .retro-screen {
+#retroPlayer button {
+  min-height: 42px;
+  border-radius: 12px;
+  text-decoration: none;
+}
+#retroPlayer button:hover {
+  background-color: #11111112;
+}
+.retro-logo {
+  font-size: 26px;
+  letter-spacing: -0.06em;
+}
+.retro-logo::before {
+  content: "♫";
+  color: #007aff;
+  margin-right: 0.45em;
+}
+.sources,
+#songSearch,
+.music-info,
+.queue-head,
+.song,
+.song button:first-child,
+.retro-screen {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.sources { margin: 14px 0; background: #081222; padding: 4px; border-radius: 15px; }
-.sources button { flex: 1; font-weight: 600; }
-#retroPlayer .sources [aria-pressed=true], #songSearch button, #retroPlayer #retroPlay { background: #b8defe; color: #0b2444; }
-#songSearch { margin: 0; }
-#retroPlayer #query { width: 0; padding: 12px; margin: 0; background: #1f3049; border: 1px solid #40536e; border-radius: 12px; }
-#songSearch button { padding-inline: 14px; font-weight: bold; }
-.music-info, .queue-head { justify-content: space-between; }
-.music-info { margin: 14px 0; font-size: 13px; line-height: 1.35; color: #c4d1e3; }
-.music-info a, #resetQueue { color: #9dd7ff; white-space: nowrap; }
-#screen { aspect-ratio: 16/9; min-height: 200px; background: #000; }
-#screen iframe { display: block; width: 100%; height: 100%; min-height: 200px; border: 0; }
-.queue-head h3 { margin: 0; letter-spacing: -.03em; font-size: 19px; }
-#queue,#results { max-height: 30svh; overflow: auto; }
-#queue,#results,.retro-tracklist { scrollbar-color: #4d6d95 transparent; scrollbar-width: thin; }
-.song { border-top: 1px solid #ffffff1a; padding-block: 4px; }
-.song button:first-child { flex: 1; min-width: 0; text-align: left; padding: 6px; }
-.song button:last-child { font-size: 21px; color: #aac1dc; }
-.song strong { min-width: 0; font-size: 15px; overflow-wrap: anywhere; }
-.song span { display: grid; place-items: center; height: 38px; min-width: 38px; border-radius: 9px; background: #263d5b; font-weight: 600; }
-.song:nth-child(4n+2) span { background: #43375f; }
-.song:nth-child(4n+3) span { background: #1b4b50; }
-.song:nth-child(4n+4) span { background: #623e51; }
-.song span { color: white; }
-.retro-track-num { color: #8ca2bd; width: 30px; font-variant-numeric: tabular-nums; }
-.song small { display: block; color: #b2c2db; font-weight: 400; margin-top: 4px; }
-.song [aria-current],.retro-track.active,.retro-controls [aria-pressed=true] { color: #91d5ff; background: #163861; }
-.song button:focus-visible { outline-offset: -3px; }
-.retro-screen { gap: 18px; padding: 12px 0 18px; }
-.retro-screen img { border-radius: 15px; object-fit: cover; }
-.retro-now-playing { margin: 0; font-size: 12px; color: #b2c2db; }
-.retro-np-title { color: white; letter-spacing: -.05em; margin-block: 6px; }
-.retro-controls { margin: 14px auto; max-width: 340px; }
-#retroPlayer #retroPlay { width: 48px; height: 48px; border-radius: 50%; }
-#retroPlayer input { accent-color: #9dd7ff; }
-.retro-track { padding-inline: 10px; }
-@media(max-width: 480px) {
-  .music-info { flex-wrap: wrap; }
-  #songSearch { flex-wrap: wrap; }
-  #retroPlayer #query { flex-basis: 100%; }
-  #songSearch button { width: 100%; }
+.sources {
+  margin: 14px 0;
+  background: #e9e6e4;
+  padding: 4px;
+  border-radius: 15px;
 }
-.local-fallback { display: block; color: #b8defe; font-weight: bold; text-align: left; }
-.local-result { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px; text-align: left; font-weight: bold; }
-.local-result small { text-align: right; font-weight: 400; color: #a6d3ff; }
-.local-result:focus-visible { outline-offset: -3px; }
-#openMusic { text-decoration: underline; text-underline-offset: 3px; }
-#results:not(:empty) { margin-bottom: 10px; }
+.sources button {
+  flex: 1;
+  font-weight: 600;
+}
+#retroPlayer .sources [aria-pressed="true"],
+#songSearch button,
+#retroPlayer #retroPlay {
+  background: #a9dcff;
+  color: #0b2444;
+}
+#songSearch {
+  margin: 0;
+}
+#retroPlayer #query {
+  width: 0;
+  padding: 12px;
+  margin: 0;
+  background: #ffffff;
+  border: 1px solid #bcb8b5;
+  border-radius: 12px;
+}
+#songSearch button {
+  padding-inline: 14px;
+  font-weight: bold;
+}
+.music-info,
+.queue-head {
+  justify-content: space-between;
+}
+.music-info {
+  margin: 14px 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #555555;
+}
+.music-info a,
+#resetQueue {
+  color: #005cc7;
+  white-space: nowrap;
+}
+#screen {
+  aspect-ratio: 16/9;
+  min-height: 200px;
+  background: #000;
+}
+#screen iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+  border: 0;
+}
+.queue-head h3 {
+  margin: 0;
+  letter-spacing: -0.03em;
+  font-size: 19px;
+}
+#queue,
+#results {
+  max-height: 30svh;
+  overflow: auto;
+}
+#queue,
+#results,
+.retro-tracklist {
+  scrollbar-color: #a2a0a0 transparent;
+  scrollbar-width: thin;
+}
+.song {
+  border-top: 1px solid #11111112;
+  padding-block: 4px;
+}
+.song button:first-child {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  padding: 6px;
+}
+.song button:last-child {
+  font-size: 21px;
+  color: #555555;
+}
+.song strong {
+  min-width: 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.song span {
+  display: grid;
+  place-items: center;
+  height: 38px;
+  min-width: 38px;
+  border-radius: 9px;
+  background: #a9dcff;
+  font-weight: 600;
+}
+.song:nth-child(4n + 2) span {
+  background: #f5d0fe;
+}
+.song:nth-child(4n + 3) span {
+  background: #caffd8;
+}
+.song:nth-child(4n + 4) span {
+  background: #fff3a3;
+}
+.song span {
+  color: #111;
+}
+.retro-track-num {
+  color: #565656;
+  width: 30px;
+  font-variant-numeric: tabular-nums;
+}
+.song small {
+  display: block;
+  color: #555555;
+  font-weight: 400;
+  margin-top: 4px;
+}
+.song [aria-current],
+.retro-track.active,
+.retro-controls [aria-pressed="true"] {
+  color: #111111;
+  background: #dceeff;
+}
+.song button:focus-visible {
+  outline-offset: -3px;
+}
+.retro-screen {
+  gap: 18px;
+  padding: 12px 0 18px;
+}
+.retro-screen img {
+  border-radius: 15px;
+  object-fit: cover;
+}
+.retro-now-playing {
+  margin: 0;
+  font-size: 12px;
+  color: #555555;
+}
+.retro-np-title {
+  color: #111;
+  letter-spacing: -0.05em;
+  margin-block: 6px;
+}
+.retro-controls {
+  margin: 14px auto;
+  max-width: 340px;
+}
+#retroPlayer #retroPlay {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+#retroPlayer input {
+  accent-color: #005cc7;
+}
+.retro-track {
+  padding-inline: 10px;
+}
+@media (max-width: 480px) {
+  .music-info {
+    flex-wrap: wrap;
+  }
+  #songSearch {
+    flex-wrap: wrap;
+  }
+  #retroPlayer #query {
+    flex-basis: 100%;
+  }
+  #songSearch button {
+    width: 100%;
+  }
+}
+.local-fallback {
+  display: block;
+  color: #005cc7;
+  font-weight: bold;
+  text-align: left;
+}
+.local-result {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  text-align: left;
+  font-weight: bold;
+}
+.local-result small {
+  text-align: right;
+  font-weight: 400;
+  color: #656565;
+}
+.local-result:focus-visible {
+  outline-offset: -3px;
+}
+#openMusic {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#results:not(:empty) {
+  margin-bottom: 10px;
+}
+
+.retro-logo {
+  font-weight: 500;
+}
+.music-info {
+  flex-wrap: wrap;
+}
+#retroPlayer .sources [aria-pressed="true"] {
+  box-shadow: 0 2px 5px #0001;
+}
+
+/* The same five positions are used on the print and the full-size stage. */
+#retroPlayer {
+  --size: min(29vw, 39dvh, 570px);
+  --bar: min(88vw, 122dvh, 1520px);
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: #231810;
+  color: #fff;
+  isolation: isolate;
+  overflow: hidden;
+  color-scheme: dark;
+  font:
+    450 clamp(14px, 1.25vw, 22px)/1.3 M,
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+#retroPlayer::backdrop {
+  background: #1c1713;
+}
+.artBackdrop,
+.miniArt:before {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  z-index: -2;
+  background: var(--art) center 44% / cover no-repeat;
+  filter: blur(clamp(36px, 5vw, 90px)) saturate(1.3) brightness(0.88);
+}
+#retroPlayer:before,
+.miniArt:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#180b021f, #1109050f 45%, #1207014d);
+  z-index: -1;
+}
+.fmTop,
+.windowBtns,
+.playbar,
+.transport,
+.utilities,
+.now,
+.meter {
+  display: flex;
+  align-items: center;
+}
+.fmTop {
+  position: absolute;
+  inset: max(2.2dvh, env(safe-area-inset-top)) 4vw auto;
+  justify-content: space-between;
+  z-index: 3;
+  text-shadow: 0 1px 8px #0006;
+}
+.fmTop strong {
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  font-size: 1.18em;
+}
+#retroPlayer .sources {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  padding: 3px;
+  background: #21160d40;
+  border: 1px solid #fff3;
+  backdrop-filter: blur(12px);
+  border-radius: 50px;
+  margin: 0;
+  gap: 0;
+}
+#retroPlayer .sources button {
+  font-size: 0.87em;
+  white-space: nowrap;
+  min-height: 34px;
+  border-radius: 40px;
+  padding: 0 1.25em;
+  font-weight: 500;
+}
+#retroPlayer .sources button[aria-pressed="true"] {
+  background: #ffffffde;
+  color: #201812;
+}
+.windowBtns {
+  gap: 5px;
+}
+#retroPlayer .windowBtns button {
+  font: 300 27px/1 Arial;
+  width: 44px;
+  height: 44px;
+  border-radius: 100%;
+  text-shadow: 0 1px 8px #0006;
+}
+#retroPlayer button:hover {
+  background-color: #fff2;
+}
+#retroPlayer :focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+#collection {
+  position: absolute;
+  inset: 0;
+}
+.fan,
+.miniStack {
+  position: absolute;
+  inset: 40% 0 auto;
+  translate: 0 -50%;
+  width: 100%;
+  height: calc(var(--size) * 1.26);
+  perspective: calc(var(--size) * 4.6);
+  touch-action: pan-y;
+  user-select: none;
+}
+#retroPlayer .cover,
+.miniStack img {
+  width: var(--size);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  transition:
+    transform 0.52s cubic-bezier(0.2, 0.78, 0.23, 1),
+    opacity 0.32s,
+    box-shadow 0.4s;
+  transform: translateX(var(--shift, 0%)) rotateY(var(--tilt, 0deg))
+    scale(var(--scale, 1));
+  border-radius: calc(var(--size) * 0.083);
+  border: 1px solid #fff6;
+  box-shadow:
+    inset 0 1px 2px #fffa,
+    0 7px 18px #100b0736,
+    0 25px 60px #170b0224;
+  overflow: hidden;
+}
+#retroPlayer .cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: calc(var(--size) * 0.022);
+  height: 100%;
+  background: linear-gradient(145deg, #ffffff35, #ffffff0d), #261b1540;
+  backdrop-filter: blur(24px);
+  font-size: calc(var(--size) * 0.083);
+  line-height: 1.22;
+  letter-spacing: -0.045em;
+  text-shadow: 0 1px 6px #0005;
+}
+.cover img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: calc(var(--size) * 0.061);
+  pointer-events: none;
+}
+.cover strong,
+.cover span {
+  display: block;
+  max-width: 96%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cover strong {
+  margin-top: 0.4em;
+  font-weight: 550;
+}
+.cover span {
+  color: #fffd;
+  font-weight: 420;
+  font-size: 0.92em;
+}
+[data-pos="0"] {
+  z-index: 5;
+}
+[data-pos="-1"],
+[data-pos="1"] {
+  z-index: 4;
+  --scale: 0.845;
+}
+[data-pos="-2"],
+[data-pos="2"] {
+  z-index: 3;
+  --scale: 0.72;
+}
+[data-pos="-1"] {
+  --shift: -54%;
+  --tilt: 31deg;
+}
+[data-pos="1"] {
+  --shift: 54%;
+  --tilt: -31deg;
+}
+[data-pos="-2"] {
+  --shift: -87%;
+  --tilt: 38deg;
+}
+[data-pos="2"] {
+  --shift: 87%;
+  --tilt: -38deg;
+}
+[data-pos="-3"],
+[data-pos="3"] {
+  opacity: 0;
+  --scale: 0.55;
+  pointer-events: none;
+  z-index: 1;
+}
+[data-pos="-3"] {
+  --shift: -107%;
+  --tilt: 54deg;
+}
+[data-pos="3"] {
+  --shift: 107%;
+  --tilt: -54deg;
+}
+#retroPlayer .cover[data-pos="0"] {
+  background: linear-gradient(145deg, #fff4, #fff1), #241f1d83;
+  box-shadow:
+    inset 0 1px 3px #fff7,
+    0 18px 30px #0004,
+    0 3px 7px #0003;
+}
+#retroPlayer .cover:focus-visible {
+  outline-offset: 4px;
+}
+@media (hover: hover) {
+  #retroPlayer .cover:not([data-pos="0"]):hover {
+    background-color: #fff4;
+    --tilt: 0deg;
+  }
+}
+.playbar {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  bottom: max(13dvh, env(safe-area-inset-bottom));
+  width: var(--bar);
+  height: clamp(85px, 12.8dvh, 165px);
+  justify-content: space-evenly;
+  border-radius: 100px;
+  backdrop-filter: blur(34px) saturate(1.15);
+  background: linear-gradient(165deg, #fffb7e12, #ffffff04), #21150c24;
+  border: 1px solid #ffffff60;
+  box-shadow:
+    inset 0 1px 2px #ffffffe6,
+    inset 0 -1px 1px #ffffff3d,
+    0 12px 32px #18080020;
+}
+.transport,
+.utilities {
+  width: 27%;
+  justify-content: space-between;
+}
+#retroPlayer .playbar button {
+  height: clamp(44px, 5.3vw, 84px);
+  width: 31%;
+  border-radius: 50px;
+  display: grid;
+  place-items: center;
+}
+.playbar svg {
+  width: clamp(22px, 3.1vw, 50px);
+  height: auto;
+  filter: drop-shadow(0 1px 2px #0003);
+}
+.playbar svg:not([fill]) {
+  fill: currentColor;
+}
+#retroPlay:after {
+  content: "";
+  width: clamp(21px, 2.1vw, 38px);
+  height: clamp(26px, 2.75vw, 48px);
+  background: currentColor;
+  clip-path: polygon(5% 0, 100% 50%, 5% 100%);
+  border-radius: 3px;
+}
+#retroPlay.isPlaying:after {
+  clip-path: polygon(
+    5% 0,
+    39% 0,
+    39% 100%,
+    61% 100%,
+    61% 0,
+    95% 0,
+    95% 100%,
+    5% 100%
+  );
+}
+.now {
+  position: relative;
+  width: 37%;
+  height: 70%;
+  background: #130f0d9c;
+  border-radius: 1em;
+  box-shadow:
+    0 1px 0 #fff3,
+    inset 0 1px 1px #0002;
+  padding: 0.45em 0.6em;
+  gap: 0.65em;
+}
+#nowArt {
+  height: 100%;
+  width: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 0.5em;
+}
+.nowText {
+  min-width: 0;
+  flex: 1;
+}
+.nowText > * {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nowText b {
+  font-size: 1.17em;
+  font-weight: 600;
+}
+.nowText span {
+  color: #fffc;
+}
+#retroPlayer .now button {
+  width: 2.2em;
+  letter-spacing: 0.04em;
+  height: 42px;
+  min-width: 28px;
+}
+.meter {
+  gap: 2px;
+  height: 1.5em;
+}
+.meter i {
+  width: 3px;
+  background: white;
+  border-radius: 4px;
+  height: 45%;
+  animation: pulse 0.68s ease-in-out alternate infinite;
+}
+.meter i:nth-child(2n) {
+  height: 90%;
+  animation-delay: -0.42s;
+}
+.meter i:nth-child(3) {
+  height: 75%;
+  animation-delay: -0.21s;
+}
+.meter i:nth-child(4) {
+  animation-delay: -0.14s;
+}
+@keyframes pulse {
+  to {
+    transform: scaleY(0.2);
+  }
+}
+.paused .meter i {
+  animation: none;
+  height: 4px;
+}
+#retroProgress {
+  position: absolute;
+  inset: auto 2% -10px;
+  width: 96%;
+  height: 24px;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+}
+#retroProgress::-webkit-slider-runnable-track {
+  height: 4px;
+  background: linear-gradient(
+    to right,
+    #fff var(--elapsed),
+    #fff4 var(--elapsed)
+  );
+  border-radius: 4px;
+}
+#retroProgress::-webkit-slider-thumb {
+  appearance: none;
+  width: 9px;
+  height: 9px;
+  background: white;
+  margin-top: -2.5px;
+  border-radius: 50%;
+}
+#retroProgress::-moz-range-track {
+  background: #fff4;
+  height: 4px;
+}
+#retroProgress::-moz-range-progress {
+  background: white;
+  height: 4px;
+}
+#retroPlayer input {
+  accent-color: white;
+}
+.flyout {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  right: 1%;
+  padding: 16px;
+  border-radius: 20px;
+  background: #1d1b1af5;
+  border: 1px solid #fff3;
+  box-shadow: 0 20px 60px #0005;
+  z-index: 20;
+  max-width: 98%;
+}
+.flyout h3 {
+  margin: 0 8px 12px;
+  font-weight: 550;
+}
+#listPanel {
+  width: min(365px, 98%);
+}
+#retroTracklist {
+  max-height: 46dvh;
+  overflow: auto;
+}
+#retroPlayer #retroTracklist button {
+  display: flex;
+  width: 100%;
+  height: auto;
+  padding: 8px 10px;
+  justify-content: flex-start;
+  text-align: left;
+  border-radius: 12px;
+}
+.retro-track img {
+  border-radius: 6px;
+}
+.retro-track small {
+  display: block;
+  color: #fffb;
+}
+.retro-track.active,
+.retro-track.active small {
+  color: #111;
+}
+#retroPlayer #retroTracklist button:hover {
+  color: white;
+  background: #ffffff22;
+}
+#volumePanel input {
+  width: 165px;
+  display: block;
+  margin: 14px 0 8px;
+}
+#retroPlayer #optionsPanel button {
+  display: block;
+  width: 100%;
+  padding: 0 20px;
+  height: 44px;
+  text-align: left;
+}
+#optionsPanel [aria-pressed="true"] {
+  background: #fff3;
+}
+#optionsPanel [aria-pressed="true"]:after {
+  content: " ✓";
+}
+#infoPanel {
+  line-height: 1.7;
+  min-width: 200px;
+}
+#online {
+  position: absolute;
+  top: max(12dvh, 78px);
+  left: 50%;
+  translate: -50%;
+  padding: clamp(16px, 3vw, 32px);
+  width: min(94%, 640px);
+  max-height: 83dvh;
+  overflow: auto;
+  box-shadow: 0 20px 70px #0004;
+  border-radius: 24px;
+  background: #fffefa;
+  color: #111;
+  color-scheme: light;
+}
+#online #query {
+  color: #111;
+}
+#retroPlayer #online button:hover {
+  background: #0001;
+}
+#retroPlayer #online :focus-visible {
+  outline-color: #007aff;
+}
+#retroPlayer #online #query {
+  font-size: 16px;
+}
+.miniArt {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+  background: #302b27;
+}
+.miniArt:before {
+  filter: blur(22px) saturate(1.2);
+}
+.miniStack {
+  --size: 36cqw;
+  top: 50%;
+  pointer-events: none;
+}
+.miniStack img {
+  aspect-ratio: 1;
+  box-shadow: 0 8px 16px #0004;
+}
+.expandIcon {
+  position: absolute;
+  right: 4%;
+  bottom: 4%;
+  font-size: 26px;
+  color: white;
+  line-height: 1;
+}
+@media (max-aspect-ratio: 1/1) {
+  #retroPlayer {
+    --size: min(49vw, 37dvh);
+    --bar: min(91vw, 680px);
+  }
+  .fan {
+    top: 39%;
+  }
+  .playbar {
+    height: auto;
+    min-height: 160px;
+    bottom: max(9dvh, env(safe-area-inset-bottom));
+    flex-wrap: wrap;
+    border-radius: 35px;
+    padding: 12px 14px 7px;
+    justify-content: space-between;
+  }
+  .now {
+    order: -1;
+    width: 100%;
+    height: 70px;
+  }
+  .transport,
+  .utilities {
+    width: 48%;
+  }
+  .playbar svg {
+    width: 26px;
+  }
+  #retroPlayer .playbar button {
+    height: 48px;
+  }
+  #retroPlayer .now button {
+    height: 44px;
+  }
+  .cover span {
+    font-size: 0.86em;
+  }
+  #retroTracklist {
+    max-height: 40dvh;
+  }
+}
+@media (max-width: 650px) {
+  .fmTop strong {
+    display: none;
+  }
+  #retroPlayer .sources {
+    position: static;
+    translate: none;
+  }
+  #retroPlayer .sources button {
+    font-size: 13px;
+    padding: 0 13px;
+  }
+  .windowBtns {
+    margin-left: auto;
+  }
+  #retroPlayer .windowBtns button {
+    width: 38px;
+  }
+  #retroPlayer {
+    --size: min(59vw, 36dvh);
+  }
+  .fan {
+    top: 38%;
+  }
+  .miniStack {
+    --size: 39cqw;
+  }
+}
+@media (max-height: 620px) and (orientation: landscape) {
+  #retroPlayer {
+    --size: 39dvh;
+    --bar: min(94vw, 850px);
+  }
+  .fan {
+    top: 43%;
+  }
+  .playbar {
+    bottom: 4dvh;
+    height: clamp(60px, 21dvh, 90px);
+  }
+  .fmTop {
+    top: 2px;
+  }
+  #retroPlayer .sources button {
+    min-height: 28px;
+  }
+  .now {
+    height: 78%;
+    gap: 0.35em;
+  }
+  .meter {
+    display: none;
+  }
+  .nowText {
+    font-size: 12px;
+  }
+  .playbar svg {
+    width: 23px;
+  }
+}
+@media (max-height: 650px) and (orientation: portrait) {
+  #retroPlayer {
+    --size: min(50vw, 31dvh);
+  }
+  .playbar {
+    bottom: 3dvh;
+    min-height: 140px;
+  }
+  .fan {
+    top: 36%;
+  }
+}
+#retroPlayer .transport #retroPlay {
+  background: transparent;
+  color: white;
+}
+#retroPlayer .transport #retroPlay:hover {
+  background: #ffffff1f;
+}
+#retroPlayer .playbar .retro-track:focus-visible {
+  outline-offset: -3px;
+}
+#retroPlayer .playbar .retro-track.active:hover {
+  background: #a9dcff;
+  color: #111;
+}
+#retroPlayer .playbar .retro-track:hover small {
+  color: inherit;
+}
+#retroPlayer .cover strong,
+#retroPlayer .cover span {
+  flex-shrink: 0;
+}
+#retroPlayer .cover.longArtist span {
+  font-size: 0.78em;
+}
+#retroPlayer.lightCover:before {
+  background: #1c130c80;
+}
+#retroPlayer .fan .cover[data-pos="0"] {
+  background-color: #251e1b94;
+}
+#retroPlayer .playbar svg {
+  filter: drop-shadow(0 1px 3px #0004);
+}
+@media (max-width: 650px) and (orientation: portrait) {
+  .fan {
+    --size: min(56vw, 36dvh);
+  }
+  #retroPlayer .cover[data-pos="1"],
+  #retroPlayer .cover[data-pos="-1"] {
+    --shift: var(--mobile-shift);
+  }
+  .cover[data-pos="1"] {
+    --mobile-shift: 57%;
+  }
+  .cover[data-pos="-1"] {
+    --mobile-shift: -57%;
+  }
+}

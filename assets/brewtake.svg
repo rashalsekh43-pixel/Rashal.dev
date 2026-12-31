@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+<rect width="800" height="450" fill="#fff3dd"/>
+<text x="44" y="130" font-family="Georgia,serif" font-size="100" letter-spacing="-5" fill="#4d2819">Brewtake</text>
+<g transform="translate(606 230) rotate(-20)" fill="none" stroke="#aa6c38">
+<circle r="146" stroke-width="4"/><circle r="138"/><circle r="108" stroke-width="26"/><circle r="86" stroke-width="3"/><path d="M-50 2C-18 -88 53 -52 53 -17C53 11 25 29 0 52C-50 15 -70 -10 -44 -40Q-15 -67 0 -22" stroke-width="7" stroke-linecap="round"/>
+</g></svg>

@@ -1,6 +1,8 @@
 # Music on Cloudflare Pages
 
-The dock opens Rashal FM. Choose a song or paste a public YouTube Music or YouTube share URL, then press play in the visible YouTube player. Use a playlist URL with a list parameter for a full playlist. A watch URL with both a video and a list loads the individual video. Playback is subject to YouTube availability and embedding restrictions.
+The dock and About artwork open Rashal FM. The collection starts on Naksha with playback paused. Tap a side cover or swipe to change tracks, use the center cover to play or pause, and open the list icon for the queue. The three-dot menu has shuffle and repeat. See COVERS.md for release artwork sources.
+
+Select YouTube to use the online player. Choose a song or paste a public YouTube Music or YouTube share URL, then press play in the visible YouTube player. Use a playlist URL with a list parameter for a full playlist. A watch URL with both a video and a list loads the individual video. Playback is subject to YouTube availability and embedding restrictions.
 
 The starting queue, link playback and My collection need no credentials. Online playback stops when the panel closes. Minimise keeps local audio running. Changes to the queue last until the page reloads. A video selection loads the following queued videos into the YouTube player. Select again after editing the queue to refresh that list.
 

@@ -1,246 +1,463 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rashal Sekh — Frontend Developer</title>
-  <meta name="description" content="Selected frontend work by Rashal Sekh, including Moneta, Influead, Mashra High School, Receipt Studio and Cloudlet.">
-  <link rel="canonical" href="https://rashal-dev.pages.dev/">
-  <meta property="og:title" content="Rashal Sekh — Frontend Developer">
-  <meta property="og:image" content="https://rashal-dev.pages.dev/images/metro.webp">
-  <link rel="preload" href="images/metro.webp" as="image">
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
-  <link rel="stylesheet" href="profile.css">
-  <script src="profile.js" defer></script>
-  <script src="tilt.js" defer></script>
-  <script src="music.js" defer></script>
-  <link rel="stylesheet" href="music.css">
-</head>
-<body>
-  <main>
-    <header>
-      <button id="tilt" hidden aria-label="Tilt motion" aria-pressed="false">
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7">
-          <rect x="7" y="3" width="10" height="18" rx="2" transform="rotate(22 12 12)"/>
-          <path d="M3 12a9 9 0 0 1 4-8m14 8a9 9 0 0 1-4 8"/>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Rashal Sekh — Developer, designer & photographer</title>
+    <meta
+      name="description"
+      content="Explore Rashal Sekh’s web projects, music and photography from West Bengal, India."
+    />
+    <meta property="og:title" content="Rashal Sekh — Portfolio" />
+    <meta
+      property="og:image"
+      content="https://rashal-dev.pages.dev/assets/portfolio-preview.jpg"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://rashal-dev.pages.dev/" />
+
+    <link rel="icon" href="assets/favicon.svg" />
+    <link
+      rel="preload"
+      href="assets/type.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="music.css" />
+    <script defer src="script.js"></script>
+    <script defer src="music.js"></script>
+    <script defer src="desktop.js"></script>
+    <script defer src="board.js"></script>
+    <script defer src="letter.js"></script>
+    <link rel="preload" as="image" href="assets/hero.png" />
+  </head>
+  <body>
+    <header id="home">
+      <nav>
+        <a href="#about">about</a> / <a href="#work">work</a> /
+        <a href="#photos">photos</a> / <a href="#contact">contact</a>
+      </nav>
+      <div class="portrait hoodie">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="120 245 760 1035"
+          role="img"
+          aria-label="Rashal Sekh in a grey Nike hoodie"
+        >
+          <defs>
+            <!-- Correct the two lighting zones in display space, leaving the portrait file intact. -->
+            <filter id="neutral" color-interpolation-filters="sRGB">
+              <feColorMatrix
+                values="1.08 .20 .08 0 -.034  .95 .26 .10 0 -.033  .99 .20 .15 0 -.032  0 0 0 1 0"
+              />
+            </filter>
+            <filter id="warmth" color-interpolation-filters="sRGB">
+              <feColorMatrix
+                values="1.16 .28 .06 0 -.025  .51 .87 .14 0 -.022  .31 .38 .76 0 -.020  0 0 0 1 0"
+              />
+            </filter>
+            <filter id="feather"><feGaussianBlur stdDeviation="8" /></filter>
+            <mask
+              id="skin"
+              maskUnits="userSpaceOnUse"
+              x="225"
+              y="350"
+              width="570"
+              height="870"
+            >
+              <path
+                filter="url(#feather)"
+                fill="white"
+                d="M425 440 Q475 350 576 412 L581 499 Q580 552 530 590 Q437 531 425 440Z M314 1155L379 1113L399 1153L317 1175Z M684 1104L741 1126L735 1153L677 1125Z"
+              />
+            </mask>
+            <clipPath id="hoodie">
+              <path
+                d="M322 1280Q323 1252 328 1238L324 1181L314 1157L317 1145Q283 1113 272 1091L258 1051Q247 1008 226 963Q214 940 223 894L231 816Q239 759 256 725L295 652Q312 620 340 610Q355 603 426 593Q433 588 437 575Q411 572 411 546L409 481L412 454Q399 436 398 425L396 427Q397 405 406 397L400 400Q407 385 443 377Q439 363 452 348L449 348Q465 333 482 335Q500 335 524 349Q565 361 582 390L589 399L586 399Q601 411 587 422L587 441Q590 467 603 493Q621 539 607 590L605 595Q609 604 615 610Q659 614 698 642Q722 657 747 716Q775 773 779 834L780 958Q794 989 780 1031L765 1097L744 1131L739 1156L733 1162L733 1192L728 1245L730 1280Z"
+              />
+            </clipPath>
+          </defs>
+          <g clip-path="url(#hoodie)">
+            <image
+              id="hoodiePhoto"
+              href="assets/hero.png"
+              width="960"
+              height="1280"
+              filter="url(#neutral)"
+            />
+            <image
+              href="assets/hero.png"
+              width="960"
+              height="1280"
+              filter="url(#warmth)"
+              mask="url(#skin)"
+            />
+          </g>
         </svg>
-        <span>Tilt</span>
-      </button>
-      <span id="tiltNotice" role="status"></span>
-      <a class="brand" href="#about">RASHAL.DEV</a>
-      <a href="#about" class="profile glass" aria-label="Open Rashal Sekh’s profile">
-        <span class="identity">
-          <span class="avatar"><img src="images/portrait.webp" alt="" width="64" height="64"></span>
-          <span><strong>rashl.fr</strong><span class="status">Available for work</span></span>
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2">
-            <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r=".5"/>
-          </svg>
-        </span>
-        <span><b>Rashal Sekh</b> · Frontend developer &amp; designer</span>
-        <span class="meta"><b>View profile</b><time aria-label="Indian Standard Time"></time></span>
-      </a>
+      </div>
+      <div class="sides">
+        <span>Rashal Sekh</span><span>developer +<br />photographer</span>
+      </div>
+      <h1>portfolio</h1>
+      <div class="dock" role="navigation" aria-label="Desktop dock"></div>
     </header>
-    <svg class="art" viewBox="0 0 1280 960" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke-linecap="round">
-      <path d="M912 236c9-29 50-23 47 2s-28 14-9-5 47 13 28 30-18-11 0-13 36 30-5 38" stroke="#ffea33" stroke-width="6"/>
-      <path d="M1158 144q8 16 16 0m11 2q8 16 16 0m11 3q8 16 16 0m-57 14q8 16 16 0m11 3q8 16 16 0m-29 15q8 16 16 0m11 2q8 16 16 0m-29 19q8 16 16 0" stroke="#96daff" stroke-width="4"/>
-      <path d="M76 677l92-43c26 47-59 101-92 43Zm31 42 84-42c30 43-46 99-84 42Z" stroke="#d5ff46" stroke-width="5"/>
-      <path d="m1102 709 11-17 20 11 11-21" stroke="#ffb5b9" stroke-width="15" stroke-linecap="square"/>
-      <path d="m1056 679 18-5 5 18-18 5Z" fill="#63ffad"/>
-      <path d="m1092 748 11-11 11 11-11 11Z" fill="#5db9ff"/>
-    </svg>
-    <div class="hero">
-      <h1>Design that<br>Makes<br><span>People</span><br>Look twice</h1>
-      <a class="tag cyan" href="#skills"><i aria-hidden="true"><svg width="70%" height="70%" viewBox="0 0 22 22" stroke="white" stroke-width="2.8"><path d="M11 1v20M1 11h20M4 4l14 14M4 18 18 4"/></svg></i>UI/UX Design</a>
-      <a class="tag pink" href="#projects"><i aria-hidden="true">&lt;/&gt;</i>Frontend</a>
-      <a class="tag violet" href="#about"><i aria-hidden="true">✧</i>Web Design</a>
-    </div>
+    <main>
+      <section id="about">
+        <div class="polaroid" id="music">
+          <button
+            class="miniArt"
+            id="expandPlayer"
+            aria-label="Open full music player"
+          >
+            <span class="miniStack"></span><span class="expandIcon">⤢</span>
+          </button>
+          <div class="controls">
+            <button aria-label="Previous track" data-click="retroPrev">
+              ◀◀</button
+            ><button aria-label="Play track" data-click="retroPlay" id="toggle">
+              ▶</button
+            ><button aria-label="Next track" data-click="retroNext">▶▶</button>
+          </div>
+          <input aria-label="Seek" id="seek" type="range" value="0" step=".1" />
+          <div class="track">
+            <button id="vibeBtn">
+              <i></i><span>Music</span><b>Naksha · Seedhe Maut</b> ↗</button
+            ><input
+              aria-label="Track volume"
+              id="volume"
+              type="range"
+              max="1"
+              step=".01"
+              value=".8"
+            />
+          </div>
+        </div>
+        <article id="bio">
+          <h2><span class="select">about me</span></h2>
+          <p>
+            Hey, I’m <strong>Rashal Sekh</strong>, a developer, designer and
+            photographer from West Bengal, India.
+          </p>
+          <p class="intro-detail">
+            I build digital experiences, experiment with ideas and capture the
+            little moments in between.
+          </p>
+          <a href="https://www.instagram.com/rashl.fr/">@rashl.fr ↗</a>
+          <div class="tools" aria-label="Tools">
+            <b title="JavaScript">JS</b><b title="React">⚛</b
+            ><b title="TypeScript">TS</b><b title="Photoshop">Ps</b
+            ><b aria-label="Figma"><i></i></b>
+          </div>
+          <details id="skills">
+            <summary>Skills & tools</summary>
+            HTML, CSS, JavaScript, React, TypeScript, Figma, UI/UX, Photoshop,
+            motion design, Git, VS Code, Node.js and Tailwind.
+          </details>
+        </article>
+      </section>
+      <section id="work">
+        <div class="row">
+          <h2>selected work</h2>
+          <span class="work-hint">Open a folder ↘</span>
+        </div>
+        <div id="projects"></div>
+      </section>
+      <section id="photos">
+        <div class="row">
+          <h2>rsl <span class="select">frames</span></h2>
+          <a href="https://www.instagram.com/rslframes/">@rslframes ↗</a>
+        </div>
+        <div id="board" aria-label="Photography board">
+          <a class="photo-note" href="https://www.instagram.com/rslframes/"
+            >See my photography ↗</a
+          >
+          <div id="canvas"><aside>little moments ♡</aside></div>
+        </div>
+        <div class="row bar">
+          <span>✥ &nbsp;drag to explore</span>
+          <div>
+            <button id="minus" aria-label="Zoom out">−</button
+            ><button id="reset">reset</button
+            ><button id="plus" aria-label="Zoom in">+</button>
+          </div>
+          <button id="gallery">open gallery ↗</button>
+        </div>
+        <div id="grid" hidden></div>
+      </section>
+      <section id="contact">
+        <h2>
+          let’s <mark>work</mark><br /><span class="select">together</span>
+        </h2>
+        <div class="stage">
+          <div class="box" aria-hidden="true">
+            <strong>POST</strong>
+            <div class="slot"></div>
+            <em>✦<br />INDIA POST</em>
+          </div>
+          <div class="flight">
+            <form id="letter" novalidate>
+              <div class="sheet">
+                <div class="stamp">
+                  भारत INDIA<br /><svg viewBox="0 0 90 38">
+                    <path
+                      d="M3 36V17H9V8L13 3L17 8V16H26V11H33V7H41V1H46V7H56V11H64V16H73V8L77 3L81 8V17H87V36H51V27Q45 15 39 27V36Z"
+                    />
+                  </svg>
+                </div>
+                <div class="dear">Dear Rashal,</div>
+                <label
+                  >Your name<input
+                    required
+                    autocomplete="name"
+                    maxlength="90"
+                    name="name"
+                /></label>
+                <label
+                  >Your email<input
+                    required
+                    type="email"
+                    autocomplete="email"
+                    maxlength="254"
+                    name="email"
+                /></label>
+                <textarea
+                  aria-label="Your message"
+                  name="message"
+                  placeholder="Your message"
+                  maxlength="3000"
+                  required
+                ></textarea>
+                <div class="yours">Yours, <output></output></div>
+                <input name="website" tabindex="-1" autocomplete="off" hidden />
+              </div>
+              <div class="front"></div>
+              <div class="flap"></div>
+              <div class="wax">♥</div>
+              <button id="send">Send letter ↗</button>
+            </form>
+          </div>
+          <div class="receipt" hidden>
+            <h3>Your letter is on its way 💌</h3>
+            <p>Thanks for reaching out.</p>
+            <button id="again">Write another letter</button>
+          </div>
+        </div>
+        <div id="challenge"></div>
+        <div id="status" role="status"></div>
+        <button id="resume"><i class="mini"></i>Ask for résumé</button>
+        <small class="privacy"
+          ><a href="privacy-policy.html">How your message is handled</a></small
+        >
+      </section>
+    </main>
     <footer>
-      <p class="caption">— I write code,<br>design interfaces<br>and play music.</p>
-      <nav class="dock glass" aria-label="Portfolio">
-        <a class="note" href="#about" aria-label="About"><span>About</span></a>
-        <a class="photos" href="#projects" aria-label="Projects">
-          <svg viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="12" rx="6" ry="9" fill="#ff9b18" opacity=".86" transform="rotate(0 22 22)"/><ellipse cx="22" cy="12" rx="6" ry="9" fill="#ffda21" opacity=".86" transform="rotate(45 22 22)"/><ellipse cx="22" cy="12" rx="6" ry="9" fill="#92d433" opacity=".86" transform="rotate(90 22 22)"/><ellipse cx="22" cy="12" rx="6" ry="9" fill="#23ca96" opacity=".86" transform="rotate(135 22 22)"/><ellipse cx="22" cy="12" rx="6" ry="9" fill="#109afa" opacity=".86" transform="rotate(180 22 22)"/><ellipse cx="22" cy="12" rx="6" ry="9" fill="#7b43ee" opacity=".86" transform="rotate(225 22 22)"/><ellipse cx="22" cy="12" rx="6" ry="9" fill="#f5359a" opacity=".86" transform="rotate(270 22 22)"/><ellipse cx="22" cy="12" rx="6" ry="9" fill="#ff4838" opacity=".86" transform="rotate(315 22 22)"/></svg>
-          <span>Projects</span>
-        </a>
-        <button id="vibeBtn" aria-label="Music" aria-haspopup="dialog">
-          <svg viewBox="0 0 44 44" aria-hidden="true" stroke="white" stroke-width="4" stroke-linecap="round"><path d="M10 20v5m6-10v14m6-20v26m6-20v14m6-9v5"/></svg>
-          <span>Music</span>
-        </button>
-        <a class="mail" href="#contact" aria-label="Contact">
-          <svg viewBox="0 0 44 44" aria-hidden="true"><rect x="6" y="11" width="32" height="23" rx="3" fill="white"/><path d="m6 12 16 13 16-13M6 33l12-11m20 11L26 22" stroke="#36a6ea" stroke-width="1.6" fill="none"/></svg>
-          <span>Contact</span>
-        </a>
-      </nav>
-      <a class="feature glass" href="#moneta">
-        <img src="images/moneta.webp" alt="">
-        <span>Featured work<strong>Moneta — Personal finance</strong>View case study <svg class="arrow" aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></span>
-      </a>
+      <div>
+        <a href="https://www.instagram.com/rashl.fr/">@rashl.fr</a
+        ><a href="https://www.instagram.com/rslframes/">@rslframes</a
+        ><a href="https://www.linkedin.com/in/rashal-sekh-y2008">LinkedIn</a
+        ><a href="mailto:RashalWeb@outlook.com">RashalWeb@outlook.com</a
+        ><a href="serious.html">WhatsApp</a><a href="legal-hub.html">Legal</a
+        ><a href="#home">Back to top ↑</a>
+      </div>
+      <div>
+        <span
+          >© <span id="year"></span> Designed & developed by Rashal Sekh.</span
+        ><time></time>
+      </div>
     </footer>
-  </main>
-  <dialog id="panel" aria-labelledby="heading">
-    <button class="close">Close ×</button>
-    <h2 id="heading" tabindex="-1"></h2>
-    <div id="detail"></div>
-    <section id="work" hidden>
-      <a href="#moneta"><img src="images/moneta.webp" alt="" loading="lazy">01 &nbsp; Moneta <svg class="arrow" aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>
-      <a href="#influead"><img src="images/influead.webp" alt="" loading="lazy">02 &nbsp; Influead <svg class="arrow" aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>
-      <a href="#rashal"><img src="images/rashal.webp" alt="" loading="lazy">03 &nbsp; Rashal.dev <svg class="arrow" aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>
-      <a href="#mashra"><img src="images/mashra.webp" alt="" loading="lazy">04 &nbsp; Mashra High School <svg class="arrow" aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>
-      <a href="#receipt"><img src="images/receipt.webp" alt="" loading="lazy">05 &nbsp; Receipt Studio <svg class="arrow" aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>
-      <a href="#cloudlet"><img src="images/cloudlet.webp" alt="" loading="lazy">06 &nbsp; Cloudlet <svg class="arrow" aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>
-    </section>
-    <section id="bio" hidden>
-      <div class="identity">
-        <span class="avatar"><img src="images/portrait.webp" alt="" width="64" height="64"></span>
-        <div class="stats">
-          <span><b id="totalPosts"></b>Posts</span>
-          <a href="#projects"><b id="totalWork"></b>Projects</a>
-          <button id="profileTracks"><b id="totalTracks"></b>Tracks</button>
+    <dialog id="finder">
+      <div class="titlebar">
+        <button aria-label="Close"></button
+        ><button aria-label="Minimise"></button
+        ><button aria-label="Maximise"></button><strong></strong>
+      </div>
+      <div id="detail"></div>
+    </dialog>
+    <button id="restore" hidden></button>
+    <dialog id="viewer" aria-label="Photograph">
+      <button aria-label="Close">×</button><img alt="" />
+      <div>
+        <button aria-label="Previous photograph">←</button
+        ><span aria-live="polite"></span
+        ><button aria-label="Next photograph">→</button>
+      </div>
+    </dialog>
+    <dialog id="retroPlayer" aria-label="Rashal FM">
+      <div class="artBackdrop" aria-hidden="true"></div>
+      <div class="fmTop">
+        <strong>Rashal FM</strong>
+        <div class="sources" role="group" aria-label="Music source">
+          <button id="localBtn" aria-pressed="true">My collection</button>
+          <button id="onlineBtn" aria-pressed="false">YouTube</button>
+        </div>
+        <div class="windowBtns">
+          <button id="playerMinimise" aria-label="Minimise" title="Minimise">
+            −</button
+          ><button id="playerClose" aria-label="Close" title="Close">×</button>
         </div>
       </div>
-      <h3>Rashal Sekh</h3>
-      <div class="role">Frontend developer &amp; designer</div>
-      <p>I build websites with React, TypeScript and CSS. I love working on the details, from typography to the way a page moves.</p>
-      <div class="status">Available for work</div>
-      <a href="mailto:RashalWeb@outlook.com">RashalWeb@outlook.com</a>
-      <nav class="actions" aria-label="Profile actions">
-        <a href="https://instagram.com/rashl.fr" target="_blank" rel="noopener">Instagram</a>
-        <a href="#contact">Message</a>
-        <a href="mailto:RashalWeb@outlook.com?subject=Resume%20request">Request résumé</a>
-      </nav>
-      <div class="social">
-        <a href="https://github.com/rashalsekh43-pixel">GitHub</a>
-        <a href="https://www.linkedin.com/in/rashal-sekh-y2008">LinkedIn</a>
-        <a href="serious.html">WhatsApp</a>
-        <a href="#support">Music</a>
-        <a href="legal-hub.html">Legal</a>
-      </div>
-      <details id="skills">
-        <summary>Skills &amp; tools</summary>
-        <p>HTML, CSS, JavaScript, React, TypeScript</p>
-        <p>Figma, UI/UX, Photoshop, motion design</p>
-        <p>Git, GitHub, VS Code, Node.js, Tailwind</p>
-      </details>
-      <div id="more"></div>
-      <h4 class="post-title">
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M1 1h14v14H1zM6 1v14m4-14v14M1 6h14M1 10h14"/></svg>
-        Posts
-      </h4>
-      <div id="postGrid"></div>
-    </section>
-    <section id="support" hidden>
-      <a href="https://open.spotify.com/playlist/37i9dQZF1EJJDVlaAPdFYn?si=2fbde12394204d22">Open Spotify playlist <svg class="arrow" aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>
-      <div class="support-gallery">
-      <img src="tbsm.jpeg" alt="TBSM cover art" class="support-photo support-photo--left" loading="lazy" decoding="async" />
-      <img src="Seedhe%20Maut%200.jpeg" alt="Seedhe Maut cover art" class="support-photo support-photo--center" loading="lazy" decoding="async" />
-      <img src="N%20album%20by%20seedhe%20maut%20extended%20cover%20tablet%20wallpaper.jpeg" alt="N album cover wallpaper" class="support-photo support-photo--right" loading="lazy" decoding="async" />
-      <img src="DL91FM%20desktop%20wallpaper.jpeg" alt="DL91FM desktop wallpaper" class="support-photo support-photo--left-low" loading="lazy" decoding="async" />
-      <img src="%23TBSM4L%20%23CONCERT%20%23RMF%20%23SMX.jpeg" alt="TBSM4L concert poster" class="support-photo support-photo--center-low" loading="lazy" decoding="async" />
-      <img src="%F0%9F%90%89.jpeg" alt="Dragon art poster" class="support-photo support-photo--right-low" loading="lazy" decoding="async" />
-    </div>
-      <a href="#about">← About</a>
-    </section>
-    <section id="contact" hidden>
-      <a href="mailto:RashalWeb@outlook.com">RashalWeb@outlook.com</a>
-      <form id="contactForm">
-          <input type="hidden" name="accessKey" value="sf_9052ce3189767b862cdffd0c" />
-          <div class="form-group">
-            <label for="contactName">Name</label>
-            <input type="text" id="contactName" name="name" placeholder="Your name" required autocomplete="name" />
-          </div>
-          <div class="form-group">
-            <label for="contactEmail">Email</label>
-            <input type="email" id="contactEmail" name="email" placeholder="your@email.com" required autocomplete="email" />
-          </div>
-          <div class="form-group">
-            <label for="contactMessage">Message</label>
-            <textarea id="contactMessage" name="message" placeholder="What's on your mind?" rows="4" required></textarea>
-          </div>
-          <button type="submit" class="btn-primary form-submit" id="contactSubmit">Send Message <svg class="arrow" aria-hidden="true" viewBox="0 0 12 12"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button>
-          <p class="form-status" id="formStatus" aria-live="polite"></p>
-        </form>
-      <a href="#about">← About</a>
-    </section>
-  </dialog>
-  <dialog id="postViewer" aria-label="Profile post">
-    <div class="post-header">
-      <span class="avatar"><img src="images/portrait.webp" alt="" width="64" height="64"></span><b>rashl.fr</b>
-      <span id="pageNumber" aria-live="polite"></span>
-      <button id="exitPost" aria-label="Close post">×</button>
-    </div>
-    <img id="postImage" alt="">
-    <div class="post-header">
-      <button id="prevPost" aria-label="Previous post">←</button>
-      <span id="postCaption"></span>
-      <button id="nextPost" aria-label="Next post">→</button>
-    </div>
-  </dialog>
-  <dialog id="retroPlayer" aria-label="Music player">
-    <div class="retro-player-inner">
-
-      <div class="retro-title-bar">
-        <strong class="retro-logo">Rashal FM</strong>
-        <div class="retro-header-btns">
-          <button class="retro-hbtn" id="playerMinimise" aria-label="Minimise">−</button>
-          <button class="retro-hbtn retro-hbtn--close" id="playerClose" aria-label="Close">×</button>
-        </div>
-      </div>
-
-      <div class="sources" aria-label="Music source" role="group">
-        <button id="onlineBtn" aria-pressed="true">YouTube</button>
-        <button id="localBtn" aria-pressed="false">My collection</button>
-      </div>
+      <div id="online" hidden>
         <form id="songSearch">
-          <input id="query" type="search" placeholder="Search songs or paste a link" aria-label="Song, artist or YouTube Music link" maxlength="1024" required>
+          <input
+            id="query"
+            type="search"
+            placeholder="Search songs or paste a link"
+            aria-label="Song, artist or YouTube Music link"
+            maxlength="1024"
+            required
+          />
           <button>Search</button>
         </form>
         <div class="music-info">
           <span id="musicStatus" role="status">Search by title or artist.</span>
-          <a id="openMusic" href="https://music.youtube.com/" target="_blank" rel="noopener">YouTube Music</a>
+          <a
+            id="openMusic"
+            href="https://music.youtube.com/"
+            target="_blank"
+            rel="noopener"
+            >YouTube Music</a
+          >
+          <a
+            href="https://open.spotify.com/playlist/37i9dQZF1EJJDVlaAPdFYn?si=2fbde12394204d22"
+            target="_blank"
+            rel="noopener"
+            >Spotify ↗</a
+          >
         </div>
         <div id="results"></div>
-      <div id="online">
+
         <div id="screen" hidden></div>
-        <div class="queue-head"><h3>Play queue</h3><button id="resetQueue">Reset</button></div>
+        <div class="queue-head">
+          <h3>Play queue</h3>
+          <button id="resetQueue">Reset</button>
+        </div>
         <div id="queue"></div>
       </div>
-      <div id="collection" hidden>
-      <div class="retro-screen">
-        <img src="tbsm.jpeg" alt="" width="90" height="90" loading="lazy">
-        <div class="retro-now-playing">
-          <span class="retro-np-label">SEEDHE MAUT</span>
-          <div class="retro-np-title" id="retroTrackTitle">AKATSUKI</div>
-          <div class="retro-np-artist">12 tracks</div>
+
+      <div id="collection">
+        <div class="fan" role="group" aria-label="Album covers"></div>
+        <div class="playbar">
+          <div class="transport">
+            <button id="retroPrev" aria-label="Previous track">
+              <svg viewBox="0 0 32 26">
+                <path d="M1 13 16 2v22L1 13M16 13 31 2v22Z" />
+              </svg>
+            </button>
+            <button id="retroPlay" aria-label="Play"></button>
+            <button id="retroNext" aria-label="Next track">
+              <svg viewBox="0 0 32 26">
+                <path d="M31 13 16 2v22L31 13M16 13 1 2v22Z" />
+              </svg>
+            </button>
+          </div>
+          <div class="now">
+            <img id="nowArt" alt="" width="54" height="54" />
+            <div class="nowText" aria-live="polite">
+              <b id="retroTrackTitle"></b><span id="nowArtist"></span>
+            </div>
+            <div class="meter" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <button
+              data-panel="optionsPanel"
+              aria-label="Playback options"
+              aria-expanded="false"
+            >
+              •••
+            </button>
+            <input
+              id="retroProgress"
+              type="range"
+              value="0"
+              max="100"
+              step=".01"
+              aria-label="Seek in current track"
+            />
+          </div>
+          <div class="utilities">
+            <button
+              aria-label="Track information"
+              data-panel="infoPanel"
+              aria-expanded="false"
+            >
+              <svg
+                viewBox="0 0 32 32"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M7 4H25Q29 4 29 8V20Q29 24 25 24H15L8 29V24H7Q3 24 3 20V8Q3 4 7 4Z"
+                />
+                <path stroke-width="3" d="M11 11v4l-2 3m12-7v4l-2 3" />
+              </svg>
+            </button>
+            <button
+              aria-label="Track list"
+              data-panel="listPanel"
+              aria-expanded="false"
+            >
+              <svg
+                viewBox="0 0 32 32"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              >
+                <path d="M10 7H29M10 16H29M10 25H29M3 7h1M3 16h1M3 25h1" />
+              </svg>
+            </button>
+            <button
+              aria-label="Volume controls"
+              data-panel="volumePanel"
+              aria-expanded="false"
+            >
+              <svg viewBox="0 0 32 32">
+                <path d="M2 11h6L16 4v24l-8-7H2Z" />
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  d="M20 11q4 5 0 10m4-14q7 9 0 18m4-21q8 12 0 24"
+                />
+              </svg>
+            </button>
+          </div>
+          <div class="flyout" id="optionsPanel" hidden>
+            <button id="retroShuffle" aria-pressed="false">Shuffle</button
+            ><button id="retroRepeat" aria-pressed="false">Repeat</button>
+          </div>
+          <div class="flyout" id="infoPanel" hidden>
+            <strong id="release"></strong>
+            <div id="credits"></div>
+            <span id="retroCurrent">0:00</span> /
+            <span id="retroDuration">0:00</span>
+          </div>
+          <div class="flyout" id="volumePanel" hidden>
+            <label
+              >Volume<input
+                type="range"
+                id="retroVolume"
+                min="0"
+                max="1"
+                step="0.01"
+                value="0.8"
+            /></label>
+          </div>
+          <div class="flyout" id="listPanel" hidden>
+            <h3>My collection</h3>
+            <div id="retroTracklist"></div>
+          </div>
         </div>
-        
       </div>
+    </dialog>
 
-      <div class="retro-progress-wrap">
-        <span class="retro-time" id="retroCurrent">0:00</span>
-        <input type="range" class="retro-progress" id="retroProgress" min="0" max="100" value="0" aria-label="Seek" />
-        <span class="retro-time" id="retroDuration">0:00</span>
-      </div>
-
-      <div class="retro-controls">
-        <button class="retro-btn" id="retroShuffle" aria-label="Shuffle" title="Shuffle">⇄</button>
-        <button class="retro-btn" id="retroPrev" aria-label="Previous">◀◀</button>
-        <button class="retro-btn retro-btn--play" id="retroPlay" aria-label="Play">▶</button>
-        <button class="retro-btn" id="retroNext" aria-label="Next">▶▶</button>
-        <button class="retro-btn" id="retroRepeat" aria-label="Repeat" title="Repeat">↻</button>
-      </div>
-
-      <div class="retro-volume-row">
-        <span class="retro-vol-icon">Volume</span>
-        <input type="range" class="retro-volume" id="retroVolume" min="0" max="1" step="0.01" value="0.8" aria-label="Volume" />
-      </div>
-
-      <div class="retro-tracklist" id="retroTracklist"></div>
-      </div>
-
-    </div>
-  </dialog>
-
-  <audio id="retroAudio" preload="none"></audio>
-</body>
+    <audio id="retroAudio" preload="none"></audio>
+  </body>
 </html>

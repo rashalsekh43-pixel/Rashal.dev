@@ -1,0 +1,27 @@
+<svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="120 245 760 1035"
+          role="img"
+          aria-label="Rashal Sekh in a grey Nike hoodie"
+        >
+          <defs><!-- Correct the two lighting zones in display space, leaving the portrait file intact. -->
+<filter id="neutral" color-interpolation-filters="sRGB">
+ <feColorMatrix values="1.08 .20 .08 0 -.034  .95 .26 .10 0 -.033  .99 .20 .15 0 -.032  0 0 0 1 0"/>
+</filter>
+<filter id="warmth" color-interpolation-filters="sRGB">
+ <feColorMatrix values="1.16 .28 .06 0 -.025  .51 .87 .14 0 -.022  .31 .38 .76 0 -.020  0 0 0 1 0"/>
+</filter>
+<filter id="feather"><feGaussianBlur stdDeviation="8"/></filter>
+<mask id="skin" maskUnits="userSpaceOnUse" x="225" y="350" width="570" height="870">
+ <path filter="url(#feather)" fill="white" d="M425 440 Q475 350 576 412 L581 499 Q580 552 530 590 Q437 531 425 440Z M314 1155L379 1113L399 1153L317 1175Z M684 1104L741 1126L735 1153L677 1125Z"/>
+</mask>
+            <clipPath id="hoodie">
+              <path
+                d="M322 1280Q323 1252 328 1238L324 1181L314 1157L317 1145Q283 1113 272 1091L258 1051Q247 1008 226 963Q214 940 223 894L231 816Q239 759 256 725L295 652Q312 620 340 610Q355 603 426 593Q433 588 437 575Q411 572 411 546L409 481L412 454Q399 436 398 425L396 427Q397 405 406 397L400 400Q407 385 443 377Q439 363 452 348L449 348Q465 333 482 335Q500 335 524 349Q565 361 582 390L589 399L586 399Q601 411 587 422L587 441Q590 467 603 493Q621 539 607 590L605 595Q609 604 615 610Q659 614 698 642Q722 657 747 716Q775 773 779 834L780 958Q794 989 780 1031L765 1097L744 1131L739 1156L733 1162L733 1192L728 1245L730 1280Z"
+              />
+            </clipPath>
+          </defs>
+          <g clip-path="url(#hoodie)">
+ <image id="hoodiePhoto" href="assets/hero.png" width="960" height="1280" filter="url(#neutral)"/>
+ <image href="assets/hero.png" width="960" height="1280" filter="url(#warmth)" mask="url(#skin)"/>
+</g></svg>
