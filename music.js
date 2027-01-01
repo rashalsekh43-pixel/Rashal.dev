@@ -3,7 +3,7 @@
   const dialog = byId("retroPlayer");
   const audio = byId("retroAudio");
   const online = byId("online");
-
+  const screen = byId("screen");
   const status = byId("musicStatus");
   const results = byId("results");
   const initial = [
@@ -26,32 +26,11 @@
   ];
   const validVideo = (value) => /^[\w-]{11}$/.test(value || "");
   const validList = (value) => /^[\w-]{10,100}$/.test(value || "");
-  const isStream=item=>typeof item?.audius==="string" && /^[a-zA-Z0-9]{3,24}$/.test(item.audius);
-  const key = (item) => isStream(item)?"audius:"+item.audius:item.video || item.list;
+  const key = (item) => item.video || item.list;
   let queue = initial.slice();
   let active;
-  const player = new Audio();
-  const bridge = window.SurloFM;
-  let nativeReady=false, nativeActive=false, nativePlaying=false, nativeQuery=0;
-  const send=(op,args={})=>bridge?.postMessage(JSON.stringify({op,...args}));
-  function nativeSearch(query,signal){
-    return new Promise(resolve=>{
-      const nonce=++nativeQuery;
-      const finish=songs=>{
-        clearTimeout(timer);
-        window.removeEventListener('surlo-state',receive);
-        signal.removeEventListener('abort',cancel);
-        resolve(songs);
-      };
-      const cancel=()=>finish([]);
-      const receive=e=>{if(e.detail?.nonce===nonce)finish(e.detail.songs.filter(s=>validVideo(s.video)))};
-      const timer=setTimeout(cancel,7000);
-      window.addEventListener('surlo-state',receive);
-      signal.addEventListener('abort',cancel,{once:true});
-      send('search',{query,nonce});
-    });
-  }
-  const files = new Map();
+  let player;
+  let api;
   let search;
   let generation = 0;
 
@@ -82,7 +61,32 @@
       return { list, title: "Shared playlist", artist: list };
   }
 
-  const input = byId("query"),
+  function loadApi() {
+    if (window.YT?.Player) return Promise.resolve(window.YT);
+    if (!api) {
+      api = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        const timer = setTimeout(fail, 12000);
+        function fail() {
+          clearTimeout(timer);
+          script.remove();
+          api = null;
+          reject(new Error("YouTube unavailable"));
+        }
+        window.onYouTubeIframeAPIReady = () => {
+          clearTimeout(timer);
+          resolve(window.YT);
+        };
+        script.onerror = fail;
+        script.src = "https://www.youtube.com/iframe_api";
+        document.head.append(script);
+      });
+    }
+    return api;
+  }
+
+  const panel = byId("videoPanel"),
+    input = byId("query"),
     play = byId("ytPlay"),
     seek = byId("ytSeek"),
     volume = byId("ytVolume");
@@ -91,10 +95,12 @@
     faves = [],
     shuffle = false,
     repeat = false,
-    timer;
+    timer,
+    ready = false,
+    watchdog;
   const fresh = (item) =>
     item &&
-    (isStream(item) || validVideo(item.video) || validList(item.list)) &&
+    (validVideo(item.video) || validList(item.list)) &&
     (!item.saved || Date.now() - item.saved < 29 * 86400000);
   try {
     const data = JSON.parse(localStorage.rashalFM || "{}");
@@ -121,14 +127,13 @@
   }
   function stop() {
     generation++;
-    if(nativeActive)send('stop');
-    nativeActive=nativePlaying=false;
-    player.onerror=null;
-    player.pause();
-    player.removeAttribute('src');
-    player.load();
+    clearTimeout(watchdog);
+    ready = false;
+    player?.destroy?.();
+    player = null;
     active = null;
-    byId('audioChoices').hidden=true;
+    screen.replaceChildren();
+    screen.hidden = true;
     setPlaying(false);
     seek.value = 0;
   }
@@ -141,129 +146,138 @@
       );
     play.ariaLabel = playing ? "Pause" : "Play";
   }
-  const normalize = value => String(value).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-  function localTrack(item) {
-    const known = initial.find(x=>x.video===item.video);
-    const title=normalize(known?.title || item.title);
-    const artist=normalize(item.artist);
-    return tracks.find(track=>{
-      const name=normalize(track.querySelector('.retro-track-name').textContent);
-      if(known) return name===title;
-      return name===title && track.dataset.artist.split(' & ').some(a=>artist.includes(normalize(a)));
-    });
-  }
-  function source(item) {
-    return files.get(key(item)) || (isStream(item)
-      ? "https://api.audius.co/v1/tracks/"+item.audius+"/stream?app_name=RashalFM"
-      : localTrack(item)?.dataset.audio || (nativeReady && validVideo(item.video)?"surlo":null));
-  }
   function move(step) {
-    const available=queue.filter(source);
-    if(!available.length){status.textContent='Select a song and add an audio file first.';return}
-    const index=queue.indexOf(active||queue[0]);
-    if(shuffle) {
-      const choices=available.filter(s=>s!==active);
-      return select(choices.length?choices[Math.floor(Math.random()*choices.length)]:available[0]);
-    }
-    for(let i=1;i<=queue.length;i++){
-      const song=queue[(index+i*step+queue.length)%queue.length];
-      if(source(song))return select(song);
-    }
+    if (!queue.length) return;
+    const i = queue.indexOf(active || queue[0]),
+      n = queue.length;
+    const offset =
+      shuffle && n > 1 ? 1 + Math.floor(Math.random() * (n - 1)) : step;
+    select(queue[(i + n + offset) % n]);
   }
-  function startAudio(){
-    const version=generation;
-    player.play().catch(error=>{
-      if(version!==generation||error.name==='AbortError')return;
-      status.textContent=error.name==='NotAllowedError'?'Tap play to start.':'This audio couldn’t play. Choose another file.';
-      byId('audioChoices').hidden=false;
-    });
-  }
-  function select(item){
-    clearResults();stop();audio.pause();active=item;
-    const url=source(item);
+  function failure(message) {
+    stop();
+    status.textContent = message;
     renderQueue();
-    if(!url){
-      status.textContent='No audio match. Find another recording or choose a file for this session.';
-      byId('audioChoices').hidden=false;
-      if(dialog.classList.contains('ytMini'))expand();
-      return;
-    }
-    if(url==='surlo'){
-      nativeActive=true;
-      status.textContent='Connecting to Surlo…';
-      send('volume',{value:Number(volume.value)/100});
-      send('repeat',{value:repeat});
-      send('play',{id:item.video,title:item.title,artist:item.artist});
-      return;
-    }
-    status.textContent='Loading audio…';
-    player.onerror=()=>{
-      if(active!==item || !player.hasAttribute('src'))return;
-      setPlaying(false);
-      status.textContent='This recording is unavailable. Try another result or add your own file.';
-      byId('audioChoices').hidden=false;
+    if (dialog.classList.contains("ytMini")) expand();
+    online.scrollTop = 0;
+  }
+  async function select(item) {
+    clearResults();
+    stop();
+    audio.pause();
+    active = item;
+    const version = generation;
+    const unavailable = () => {
+      if (version === generation)
+        failure(
+          "YouTube couldn’t connect. Check your connection or play from My collection.",
+        );
     };
-    player.src=url;
-    player.volume=Number(volume.value)/100;
-    player.loop=repeat;
-    startAudio();
-  }
-  byId('findStream').onclick=()=>{
-    if(!active)return;
-    const title=active.title.replace(/\s*[|(\[].*$/,'').trim();
-    if(title.startsWith("Shared ")){
-      input.value="";
-      input.focus();
-      status.textContent="Enter the song title to find a stream.";
-      return;
-    }
-    input.value=title.slice(0,100);
-    runSearch();
-  };
-  const picker=byId('audioFile');
-  let pending;
-  byId('attachAudio').onclick=()=>{pending=active;picker.click()};
-  picker.onchange=()=>{
-    const file=picker.files[0];
-    picker.value='';
-    if(!file || !pending || pending!==active)return;
-    if(!file.type.startsWith('audio/')){status.textContent='Choose an audio file.';return}
-    const id=key(active);
-    if(files.has(id)) URL.revokeObjectURL(files.get(id));
-    files.set(id,URL.createObjectURL(file));
-    select(active);
-  };
-  player.onplaying=()=>{
-    if(!active || nativeActive)return;
-    setPlaying(true);
-    status.textContent='Audio only · '+(files.has(key(active))?'On this device':isStream(active)?'Audius':'My collection');
-    recent=[active,...recent.filter(x=>key(x)!==key(active))].slice(0,30);
+    status.textContent = "Connecting to YouTube…";
+    setPlaying(false);
+    seek.value = 0;
     renderQueue();
+    panel.hidden = screen.hidden = false;
+    online.scrollTop = 0;
+    try {
+      const YT = await loadApi();
+      if (version !== generation) return;
+      const mount = document.createElement("div");
+      screen.replaceChildren(mount);
+      watchdog = setTimeout(unavailable, 15000);
+      player = new YT.Player(mount, {
+        width: "100%",
+        height: "100%",
+        videoId: item.video,
+        playerVars: {
+          origin: location.origin,
+          playsinline: 1,
+          controls: 1,
+          ...(item.list ? { listType: "playlist", list: item.list } : {}),
+        },
+        events: {
+          onReady(e) {
+            if (version !== generation) return;
+            clearTimeout(watchdog);
+            ready = true;
+            status.textContent = "Press play in the video if needed.";
+            e.target.setVolume(+volume.value);
+            e.target.playVideo();
+          },
+          onAutoplayBlocked() {
+            if (version === generation)
+              status.textContent = "Tap play inside the video to start.";
+          },
+          onError(e) {
+            if (version !== generation) return;
+            failure(
+              [101, 150].includes(e.data)
+                ? "The owner doesn’t allow embedded playback. Choose another version."
+                : "This video can’t play here. Try a different result or My collection.",
+            );
+          },
+          onStateChange(e) {
+            if (version !== generation) return;
+            setPlaying(e.data === 1);
+            if (e.data === 1) {
+              audio.pause();
+              const meta = e.target.getVideoData?.();
+              if (meta?.title && item.video && item.artist === item.video) {
+                item.title = meta.title;
+                item.artist = meta.author || "YouTube";
+              }
+              recent = [
+                item,
+                ...recent.filter((x) => key(x) !== key(item)),
+              ].slice(0, 30);
+              status.textContent = "Playing · " + item.title;
+              renderQueue();
+            } else if (e.data === 0) {
+              if (repeat) {
+                e.target.seekTo(0, true);
+                e.target.playVideo();
+              } else if (
+                !item.list ||
+                e.target.getPlaylistIndex() ===
+                  e.target.getPlaylist()?.length - 1
+              )
+                move(1);
+            }
+          },
+        },
+      });
+    } catch {
+      unavailable();
+    }
+  }
+  play.onclick = () => {
+    if (!active && queue.length) return select(queue[0]);
+    if (ready)
+      player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo();
   };
-  player.onpause=()=>setPlaying(false);
-  player.onended=()=>{if(active)move(1)};
-  player.ontimeupdate=()=>{
-    if(player.duration && !seek.matches(':active'))seek.value=100*player.currentTime/player.duration;
+  byId("ytPrev").onclick = () =>
+    active?.list && ready ? player.previousVideo() : move(-1);
+  byId("ytNext").onclick = () =>
+    active?.list && ready ? player.nextVideo() : move(1);
+  volume.oninput = () => {
+    if (ready) player.setVolume(+volume.value);
+    persist();
   };
-  play.onclick=()=>{
-    if(nativeActive){send(nativePlaying?'pause':'resume');return}
-    if(!active && queue.length)return select(queue[0]);
-    if(!active)return;
-    if(!source(active))return byId('findStream').click();
-    if(player.paused)startAudio();else player.pause();
+  seek.oninput = () => {
+    if (ready) player.seekTo((player.getDuration() * seek.value) / 100, true);
   };
-  byId('ytPrev').onclick=()=>move(-1);
-  byId('ytNext').onclick=()=>move(1);
-  volume.oninput=()=>{if(nativeActive)send("volume",{value:Number(volume.value)/100});player.volume=Number(volume.value)/100;persist()};
-  seek.oninput=()=>{if(nativeActive)return send("seek",{value:Number(seek.value)/100});if(player.duration)player.currentTime=player.duration*seek.value/100};
+  setInterval(() => {
+    if (!ready || !player?.getDuration) return;
+    const duration = player.getDuration();
+    if (duration && !seek.matches(":active"))
+      seek.value = (100 * player.getCurrentTime()) / duration;
+  }, 600);
   byId("ytShuffle").onclick = () => {
     shuffle = !shuffle;
     renderQueue();
   };
   byId("ytRepeat").onclick = () => {
     repeat = !repeat;
-    player.loop=repeat;
-    if(nativeActive)send("repeat",{value:repeat});
     renderQueue();
   };
   function enqueue(item) {
@@ -279,10 +293,9 @@
     const title = document.createElement("strong"),
       artist = document.createElement("small");
     title.textContent = item.title;
-    artist.textContent = isStream(item)?'Audius · '+item.artist+' · '+Math.floor(item.duration/60)+':'+String(item.duration%60).padStart(2,'0'):item.artist+(source(item)==='surlo'?' · Surlo':source(item)?' · Audio':' · Add file');
-    if(isStream(item))wrapper.dataset.provider="audius";
+    artist.textContent = item.artist;
     title.append(artist);
-    if (isStream(item)||validVideo(item.video)) {
+    if (validVideo(item.video)) {
       const image = new Image();
       image.alt = "";
       image.loading = "lazy";
@@ -337,15 +350,8 @@
     library.setAttribute("aria-expanded", open);
     library.textContent = open ? "Covers" : "Library";
   }
-  library.onclick = () => {showLibrary(shelf.hidden);renderQueue()};
+  library.onclick = () => showLibrary(shelf.hidden);
   function coverUrl(item) {
-    if(isStream(item)){
-      try{
-        const art=new URL(item.art);
-        if(art.protocol==="https:" && art.pathname.startsWith("/content/"))return art.href;
-      }catch{}
-      return "assets/favicon.svg";
-    }
     if (!validVideo(item.video)) return "assets/favicon.svg";
     const artwork = {
       qVcHlaFZf6A: "lunch",
@@ -368,13 +374,13 @@
       song ? 'url("' + coverUrl(song) + '")' : "none",
     );
     play.disabled = !song;
-    seek.disabled = !active || !source(active);
+    seek.disabled = !active;
     const center = queue.indexOf(song);
     fan.replaceChildren();
     for (let pos = -2; pos <= 2; pos++) {
       if (
         !song ||
-
+        (pos === 0 && active) ||
         Math.abs(pos) > Math.floor(queue.length / 2) ||
         pos === -queue.length / 2 ||
         (queue.length === 4 && pos === 2)
@@ -396,7 +402,7 @@
       title.textContent = item.title;
       artist.textContent = item.artist;
       card.append(img, title, artist);
-      card.onclick = () => active===item?play.click():select(item);
+      card.onclick = () => select(item);
       fan.append(card);
     }
   }
@@ -408,86 +414,21 @@
       move(e.clientX < start ? 1 : -1);
     start = null;
   };
-  const extras=new Map();
-  let loading;
-  async function showExtra(mode, target) {
-    const seed=active||queue[0];
-    if(isStream(seed)){
-      target.textContent="Radio and lyrics are available for YouTube catalog songs.";
-      return;
-    }
-    if(!seed?.video) {
-      target.textContent='Choose a song first.';
-      return;
-    }
-    const id=mode+':'+seed.video;
-    const cached=extras.get(id);
-    let data=cached?.until>Date.now()?cached.data:null;
-    if(!data){
-      target.textContent='Loading '+mode+'…';
-      if(loading?.id===id)return;
-      loading?.controller.abort();
-      const controller=new AbortController();
-      loading={id,controller};
-      try {
-        const res=await fetch('/api/music?mode='+mode+'&q='+encodeURIComponent(seed.video),
-          {signal:AbortSignal.any([controller.signal,AbortSignal.timeout(18000)])});
-        if(controller.signal.aborted)return;
-        if(res.status===429){target.textContent='Please wait a minute and try again.';return}
-        if(!res.ok)throw Error();
-        data=await res.json();
-        if(controller.signal.aborted)return;
-        if(extras.size>=20) extras.delete(extras.keys().next().value);
-        extras.set(id,{data,until:Date.now()+900000});
-      } catch {
-        if(!controller.signal.aborted)target.textContent='Couldn’t load '+mode+'. Tap the tab to retry.';
-        return;
-      } finally {
-        if(loading?.controller===controller) loading=null;
-      }
-    }
-    if(mode==='lyrics'){
-      target.textContent=data.lyrics?[seed.title,data.lyrics,data.credit].filter(Boolean).join('\n\n'):'Lyrics aren’t available for this track.';
-      return;
-    }
-    const songs=data.songs.map(s=>({...s,saved:Date.now()}));
-    if(!songs.length){target.textContent='Try another track to start radio.';return}
-    const start=document.createElement('button');
-    start.className='radioStart';
-    start.textContent='Queue radio · '+seed.title;
-    start.onclick=()=>{
-      queue=[seed,...songs];
-      tab='Queue';shuffle=false;repeat=false;
-      select(songs.find(source)||seed);
-    };
-    target.replaceChildren(start,...songs.map((s,i)=>row(s,i,true)));
-  }
   function renderQueue() {
     renderCovers();
     persist();
     byId("ytShuffle").setAttribute("aria-pressed", shuffle);
     byId("ytRepeat").setAttribute("aria-pressed", repeat);
     const lists = { Queue: queue, Recent: recent, Faves: faves };
-    for (const name of [...Object.keys(lists),"Radio","Lyrics"]) {
+    for (const name of Object.keys(lists)) {
       const btn = byId("yt" + name);
       btn.setAttribute("aria-pressed", name === tab);
       btn.onclick = () => {
-        cancelSearch();
-        input.value="";
         tab = name;
         renderQueue();
       };
     }
     byId("resetQueue").hidden = tab !== "Queue";
-    const target=byId('queue');
-    target.classList.toggle('lyricSheet',tab==='Lyrics');
-    if(!lists[tab]&&!shelf.hidden) {
-      showExtra(tab.toLowerCase(),target);
-      return;
-    }
-    loading?.controller.abort();
-    loading=null;
-    if(!lists[tab]){target.replaceChildren();return}
     byId("queue").replaceChildren(
       ...lists[tab].map((song, i) => row(song, i, tab !== "Queue")),
     );
@@ -503,9 +444,6 @@
     results.replaceChildren();
   }
   function clearResults() {
-    tab="Queue";
-    loading?.controller.abort();
-    loading=null;
     showLibrary(false);
     cancelSearch();
     input.value = "";
@@ -581,23 +519,12 @@
     search = controller;
     controller.query = text;
     results.setAttribute("aria-busy", "true");
-    status.textContent = nativeReady?"Searching Surlo…":"Searching Audius and YouTube…";
+    status.textContent = "Searching YouTube…";
     try {
-      if(nativeReady){
-        const matches=await nativeSearch(text,controller.signal);
-        if(controller.signal.aborted)return;
-        if(matches.length){
-          results.querySelectorAll('.song').forEach(el=>el.remove());
-          results.append(...matches.map((song,i)=>row({...song,saved:Date.now()},i,true)));
-          status.textContent='Surlo · '+matches.length+' results';
-          results.scrollTop=0;
-          return;
-        }
-      }
-      const res = await fetch("/api/music?streams=1&q=" + encodeURIComponent(text), {
+      const res = await fetch("/api/music?q=" + encodeURIComponent(text), {
         signal: AbortSignal.any([
           controller.signal,
-          AbortSignal.timeout(18000),
+          AbortSignal.timeout(12000),
         ]),
       });
       const data = await res.json();
@@ -614,7 +541,7 @@
             quota:
               "Today’s YouTube search limit has been reached. You can still paste a link.",
           }[data.error] ||
-          "Music search is temporarily unavailable. Try a link or a saved song.";
+          "YouTube search is temporarily unavailable. Try a link or a saved song.";
         return;
       }
       const songs = data.songs.map((s) => ({
@@ -623,11 +550,11 @@
         artist: decode(s.artist).replace(/ - Topic$/, ""),
         saved: Date.now(),
       }));
-      const playable=songs.filter(source);
-      const others=songs.filter(song=>!source(song));
-      status.textContent = data.streamOffline?"Audius is temporarily offline. Showing catalog matches.":songs.length?playable.length+" playable · "+others.length+" catalog matches":"No matches. Try another title or artist.";
-      results.querySelectorAll(".song").forEach(el=>el.remove());
-      results.append(...[...playable,...others].map((song,i)=>row(song,i,true)));
+      status.textContent = songs.length
+        ? "YouTube · " + songs.length + " results"
+        : "No YouTube matches. Try another spelling.";
+      results.querySelectorAll(".song").forEach((el) => el.remove());
+      results.prepend(...songs.map((s, i) => row(s, i, true)));
       results.scrollTop = 0;
     } catch {
       if (!controller.signal.aborted)
@@ -683,7 +610,7 @@
   byId("playerMinimise").addEventListener(
     "click",
     () => {
-      if (!active || !source(active)) return;
+      if (!active) return;
       dialog.close();
       dialog.classList.add("ytMini");
       byId("ytExpand").hidden = false;
@@ -705,41 +632,6 @@
     if (dialog.classList.contains("ytMini")) dialog.close();
     if (active) switchSource(true);
   });
-  if(bridge){
-    let restore=true;
-    window.addEventListener("surlo-state",({detail:d})=>{
-      if(d?.ready){
-        nativeReady=true;
-        byId("onlineBtn").textContent="Surlo";
-        if(!dialog.open)byId("vibeBtn").click();
-        byId("onlineBtn").click();
-        renderQueue();
-        return;
-      }
-      if(!nativeReady || !validVideo(d?.id) || online.hidden || !dialog.open)return;
-      if(!nativeActive && !(restore && !active))return;
-      restore=false;
-      if(!nativeActive || active?.video!==d.id){
-        nativeActive=true;
-        active=enqueue({video:d.id,title:d.title||"Surlo",artist:d.artist||"",saved:Date.now()});
-        nativePlaying=false;
-        renderQueue();
-      }
-      const started=d.playing&&!nativePlaying;
-      nativePlaying=d.playing;
-      setPlaying(d.playing);
-      if(!seek.matches(':active'))seek.value=d.duration?100*d.position/d.duration:0;
-      if(started){
-        recent=[active,...recent.filter(t=>key(t)!==key(active))].slice(0,30);
-        renderQueue();
-      }
-      if(!input.value){
-        status.textContent=d.error?'Surlo couldn’t play this track. Retry or find another recording.':d.playing?'Audio only · Surlo':d.ended?'Queue ended':'Surlo · '+active.title;
-      }
-      byId('audioChoices').hidden=!d.error;
-    });
-    send('hello');
-  }
   const mini = byId("localMini");
   function syncMini() {
     byId("miniTitle").textContent = byId("retroTrackTitle").textContent;

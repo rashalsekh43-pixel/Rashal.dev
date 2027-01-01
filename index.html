@@ -303,7 +303,7 @@
         <strong>Rashal FM</strong>
         <div class="sources" role="group" aria-label="Music source">
           <button id="localBtn" aria-pressed="true">My collection</button>
-          <button id="onlineBtn" aria-pressed="false">Online</button>
+          <button id="onlineBtn" aria-pressed="false">YouTube</button>
         </div>
         <div class="windowBtns">
           <button id="playerMinimise" aria-label="Minimise" title="Minimise">
@@ -317,7 +317,7 @@
             id="query"
             type="search"
             placeholder="Search songs or paste a link"
-            aria-label="Audius or YouTube song, artist or YouTube link"
+            aria-label="Song, artist or YouTube Music link"
             maxlength="1024"
             required
           />
@@ -327,12 +327,10 @@
           <span id="musicStatus" role="status">Search by title or artist.</span>
         </div>
         <div id="videoPanel">
-          <div id="ytFan" aria-label="Online covers" role="group"></div>
+          <div id="ytFan" aria-label="YouTube covers" role="group"></div>
           <div id="screen" hidden></div>
-<div id="audioChoices" hidden><button id="findStream">Find streams</button><button id="attachAudio">＋ Audio file</button></div>
-<input type="file" accept="audio/*" id="audioFile" hidden>
           <div id="ytControls">
-            <button id="ytPrev" aria-label="Previous song">
+            <button id="ytPrev" aria-label="Previous video">
               <svg viewBox="0 0 32 26" aria-hidden="true">
                 <path d="M1 13 16 2v22L1 13M16 13 31 2v22Z" />
               </svg>
@@ -342,7 +340,7 @@
                 <path d="M7 1L28 13 7 25Z" />
               </svg>
             </button>
-            <button id="ytNext" aria-label="Next song">
+            <button id="ytNext" aria-label="Next video">
               <svg viewBox="0 0 32 26" aria-hidden="true">
                 <path d="M31 13 16 2v22L31 13M16 13 1 2v22Z" />
               </svg>
@@ -352,7 +350,7 @@
               ><input
                 type="range"
                 id="ytSeek"
-                aria-label="Seek song"
+                aria-label="Seek video"
                 value="0"
                 step="0.1"
               />
@@ -371,7 +369,7 @@
             <button id="ytRepeat" aria-pressed="false">Repeat</button>
             <label
               >Volume
-              <input type="range" id="ytVolume" aria-label="Online volume"
+              <input type="range" id="ytVolume" aria-label="YouTube volume"
             /></label>
           </div>
         </div>
@@ -381,7 +379,6 @@
             <button id="ytQueue">Queue</button>
             <button id="ytRecent">Recent</button>
             <button id="ytFaves">Favourites</button>
-            <button id="ytRadio">Radio</button><button id="ytLyrics">Lyrics</button>
             <button id="resetQueue">Reset</button>
           </div>
           <div id="queue"></div>

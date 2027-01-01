@@ -10,7 +10,7 @@ const query = (q, env = {}) =>
   });
 assert.equal((await query(" ")).status, 400);
 assert.equal((await query("a".repeat(101))).status, 400);
-assert.equal((await query("https://example.org")).status, 400);
+assert.deepEqual(await (await query("song")).json(), { configured: false });
 const env = { YOUTUBE_API_KEY: "test-only" };
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
@@ -27,24 +27,17 @@ env.CONTACT_DB = {
   batch: (queries) => queries.map((q) => q()),
 };
 // Inspect outbound parameters and simulate a network outage. Never fabricate songs.
-const calls = [];
+let calls = 0;
 globalThis.fetch = async (url, options) => {
-  calls.push([new URL(url),options]);
+  calls++;
+  assert.equal(url.searchParams.get("q"), "name & artist");
+  assert.equal(url.searchParams.get("videoEmbeddable"), "true");
+  assert.equal(options.headers["X-Goog-Api-Key"], env.YOUTUBE_API_KEY);
+  assert(!url.href.includes(env.YOUTUBE_API_KEY));
   throw Error("offline");
 };
 for (let i = 0; i < 6; i++)
   assert.equal((await query("name & artist", env)).status, 503);
 assert.equal((await query("name & artist", env)).status, 429);
-assert.equal(calls.length, 12);
-for (const [url,options] of calls) {
-  assert(!url.href.includes(env.YOUTUBE_API_KEY));
-  if (url.host === "music.youtube.com") {
-    assert.equal(JSON.parse(options.body).query,"name & artist");
-    assert(!JSON.stringify(options).includes(env.YOUTUBE_API_KEY));
-  } else {
-    assert.equal(url.searchParams.get("q"), "name & artist");
-    assert.equal(url.searchParams.get("videoEmbeddable"), "true");
-    assert.equal(options.headers["X-Goog-Api-Key"], env.YOUTUBE_API_KEY);
-  }
-}
+assert.equal(calls, 6);
 console.log("Validation, network failure and SQLite music limit passed");
