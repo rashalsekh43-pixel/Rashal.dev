@@ -36,3 +36,14 @@ renameSync(root, "dist");
 console.log(
   "Built static assets in dist. Run Pages from the repository root to include functions/.",
 );
+
+if(process.env.CF_PAGES_BRANCH==='music-innertube-check'){
+ const {requestMusic,tracks,nodes}=await import('./catalog.mjs');
+ const videoId='qVcHlaFZf6A';
+ for(const [method,params] of [['search',{query:'Khatta Flow',params:'EgWKAQIIAWoKEAkQBRAKEAMQBA%3D%3D'}],['next',{videoId,playlistId:'RDAMVM'+videoId}],['player',{videoId}]]){
+  try {
+   const data=await requestMusic(method,params);
+   console.log('Music check',method,'songs',tracks(data).length,'lyrics tabs',nodes(data,'tabRenderer').length,'status',data.playabilityStatus?.status,'direct audio',data.streamingData?.adaptiveFormats?.filter(f=>f.url&&f.mimeType.startsWith('audio/')).length||0);
+  } catch(e){console.log('Music check',method,e.message)}
+ }
+}
