@@ -5,7 +5,6 @@
   const online = byId("online");
   const screen = byId("screen");
   const status = byId("musicStatus");
-  const external = byId("openMusic");
   const results = byId("results");
   const initial = [
     {
@@ -102,16 +101,13 @@
     const current = generation;
     active = item;
     renderQueue();
-    external.href =
-      "https://music.youtube.com/" +
-      (item.video ? "watch?v=" + item.video : "playlist?list=" + item.list);
     status.textContent = "Connecting to YouTube…";
     const failed = (event) => {
       if (current !== generation) return;
       console.warn("YouTube player error", event.data);
       status.textContent = [101, 150].includes(event.data)
-        ? "Embedding disabled. Open this track on YouTube Music."
-        : "Can’t play here. Try YouTube Music or My collection.";
+        ? "This upload blocks playback here. Try another version."
+        : "Can’t play here. Try another track or My collection.";
       const local = [...dialog.querySelectorAll(".retro-track")].find(
         (button) =>
           button.querySelector(".retro-track-name").textContent ===
@@ -137,7 +133,7 @@
       const upcoming = queue
         .slice(queue.indexOf(item) + 1)
         .filter((song) => song.video);
-      const params = { origin: location.origin, playsinline: 1, autoplay: 0 };
+      const params = { origin: location.origin, playsinline: 1, autoplay: 1 };
       if (item.list)
         Object.assign(params, { listType: "playlist", list: item.list });
       else if (upcoming.length)
@@ -148,7 +144,7 @@
         videoId: item.video,
         playerVars: params,
         events: {
-          onReady() {
+          onAutoplayBlocked() {
             if (current === generation)
               status.textContent = "Press play in the YouTube player.";
           },
@@ -159,9 +155,7 @@
               "v",
             );
             active = queue.find((song) => song.video === id) || item;
-            status.textContent = "Playing on YouTube";
-            if (validVideo(id))
-              external.href = "https://music.youtube.com/watch?v=" + id;
+            status.textContent = "Playing here · YouTube";
             renderQueue();
           },
         },
@@ -183,7 +177,7 @@
       frame.src = url.href;
       screen.replaceChildren(frame);
       screen.hidden = false;
-      status.textContent = "If playback is blocked, open YouTube Music.";
+      status.textContent = "Press play below or choose another track.";
     }
   }
 
@@ -245,8 +239,6 @@
     search?.abort();
     input.value = "";
     results.replaceChildren();
-    external.textContent = "YouTube Music";
-    external.href = "https://music.youtube.com/";
   }
 
   function filterCollection() {
@@ -254,17 +246,11 @@
     results.replaceChildren();
     const text = input.value.trim().toLowerCase();
     if (!text || /^https?:/i.test(text)) {
-      external.textContent = "YouTube Music";
-      external.href = "https://music.youtube.com/";
       status.textContent = text
         ? "Press Search to load this link."
         : "Search by title or artist.";
       return;
     }
-    external.href =
-      "https://music.youtube.com/search?q=" +
-      encodeURIComponent(text.slice(0, 100));
-    external.textContent = "Search YouTube Music";
     for (const track of tracks) {
       const title = track.querySelector(".retro-track-name").textContent;
       const name = (title + " " + track.dataset.artist).toLowerCase();
@@ -297,7 +283,6 @@
     queue = initial.slice();
     clearResults();
     status.textContent = "Search by title or artist.";
-    external.href = "https://music.youtube.com/";
     renderQueue();
   }
 
@@ -326,7 +311,6 @@
       return;
     }
     const query = encodeURIComponent(text.slice(0, 100));
-    external.href = "https://music.youtube.com/search?q=" + query;
     const local = initial.filter((song) =>
       (song.title + " " + song.artist)
         .toLowerCase()
@@ -337,7 +321,7 @@
     const { signal } = search;
     let songs = local;
     let message =
-      "For more songs, search YouTube Music and paste a share link.";
+      "Online search unavailable. Paste a YouTube link or choose a saved song.";
     try {
       const response = await fetch("/api/music?q=" + query, { signal });
       if (
@@ -351,7 +335,7 @@
         }
       }
     } catch {
-      /* The collection and external search still work offline. */
+      /* The collection and saved tracks still work offline. */
     }
     if (signal.aborted) return;
     status.textContent = message;
