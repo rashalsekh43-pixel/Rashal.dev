@@ -31,3 +31,21 @@ export function tracks(data) {
   }
   return [...songs.values()].slice(0,12);
 }
+
+export async function catalog(query) {
+  const songs=tracks(await requestMusic('search',{query,params:'EgWKAQIIAWoKEAkQBRAKEAMQBA%3D%3D'}));
+  if(!songs.length) throw Error('No songs');
+  return {songs};
+}
+
+export async function station(videoId, mode) {
+  const data=await requestMusic('next',{videoId,playlistId:'RDAMVM'+videoId});
+  if(mode==='radio') return {songs:tracks(data).filter(s=>s.video!==videoId)};
+  const tab=nodes(data,'tabRenderer').find(t=>t.title==='Lyrics');
+  const browseId=tab?.endpoint?.browseEndpoint?.browseId;
+  if(!browseId) return {lyrics:null};
+  const page=await requestMusic('browse',{browseId});
+  const section=nodes(page,'musicDescriptionShelfRenderer')[0];
+  const plain=x=>x?.runs?.map(r=>r.text).join('')||'';
+  return {lyrics:plain(section?.description)||null,credit:plain(section?.footer)};
+}

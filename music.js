@@ -350,7 +350,7 @@
     library.setAttribute("aria-expanded", open);
     library.textContent = open ? "Covers" : "Library";
   }
-  library.onclick = () => showLibrary(shelf.hidden);
+  library.onclick = () => {showLibrary(shelf.hidden);renderQueue()};
   function coverUrl(item) {
     if (!validVideo(item.video)) return "assets/favicon.svg";
     const artwork = {
@@ -414,21 +414,82 @@
       move(e.clientX < start ? 1 : -1);
     start = null;
   };
+  const extras=new Map();
+  let loading;
+  async function showExtra(mode, target) {
+    const seed=active||queue[0];
+    if(!seed?.video) {
+      target.textContent='Choose a song first.';
+      return;
+    }
+    const id=mode+':'+seed.video;
+    const cached=extras.get(id);
+    let data=cached?.until>Date.now()?cached.data:null;
+    if(!data){
+      target.textContent='Loading '+mode+'…';
+      if(loading?.id===id)return;
+      loading?.controller.abort();
+      const controller=new AbortController();
+      loading={id,controller};
+      try {
+        const res=await fetch('/api/music?mode='+mode+'&q='+encodeURIComponent(seed.video),
+          {signal:AbortSignal.any([controller.signal,AbortSignal.timeout(18000)])});
+        if(controller.signal.aborted)return;
+        if(res.status===429){target.textContent='Please wait a minute and try again.';return}
+        if(!res.ok)throw Error();
+        data=await res.json();
+        if(controller.signal.aborted)return;
+        if(extras.size>=20) extras.delete(extras.keys().next().value);
+        extras.set(id,{data,until:Date.now()+900000});
+      } catch {
+        if(!controller.signal.aborted)target.textContent='Couldn’t load '+mode+'. Tap the tab to retry.';
+        return;
+      } finally {
+        if(loading?.controller===controller) loading=null;
+      }
+    }
+    if(mode==='lyrics'){
+      target.textContent=data.lyrics?[seed.title,data.lyrics,data.credit].filter(Boolean).join('\n\n'):'Lyrics aren’t available for this track.';
+      return;
+    }
+    const songs=data.songs.map(s=>({...s,saved:Date.now()}));
+    if(!songs.length){target.textContent='Try another track to start radio.';return}
+    const start=document.createElement('button');
+    start.className='radioStart';
+    start.textContent='Play radio · '+seed.title;
+    start.onclick=()=>{
+      queue=[seed,...songs];
+      tab='Queue';shuffle=false;repeat=false;
+      select(songs[0]);
+    };
+    target.replaceChildren(start,...songs.map((s,i)=>row(s,i,true)));
+  }
   function renderQueue() {
     renderCovers();
     persist();
     byId("ytShuffle").setAttribute("aria-pressed", shuffle);
     byId("ytRepeat").setAttribute("aria-pressed", repeat);
     const lists = { Queue: queue, Recent: recent, Faves: faves };
-    for (const name of Object.keys(lists)) {
+    for (const name of [...Object.keys(lists),"Radio","Lyrics"]) {
       const btn = byId("yt" + name);
       btn.setAttribute("aria-pressed", name === tab);
       btn.onclick = () => {
+        cancelSearch();
+        input.value="";
         tab = name;
         renderQueue();
       };
     }
     byId("resetQueue").hidden = tab !== "Queue";
+    const target=byId('queue');
+    target.classList.toggle('lyricSheet',tab==='Lyrics');
+    if(!lists[tab]&&!shelf.hidden) {
+      showExtra(tab.toLowerCase(),target);
+      return;
+    }
+    loading?.controller.abort();
+    loading=null;
+    if(!lists[tab]){target.replaceChildren();return}
     byId("queue").replaceChildren(
       ...lists[tab].map((song, i) => row(song, i, tab !== "Queue")),
     );
@@ -444,6 +505,7 @@
     results.replaceChildren();
   }
   function clearResults() {
+    tab="Queue";
     showLibrary(false);
     cancelSearch();
     input.value = "";

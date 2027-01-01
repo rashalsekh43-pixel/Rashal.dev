@@ -1474,3 +1474,8 @@ body:has(#retroPlayer.ytMini):not(:has(dialog:modal)) {
     max-height: calc(51dvh - 196px);
   }
 }
+
+#ytLibrary .queue-head { flex-wrap:wrap; justify-content:center; }
+#ytLibrary #resetQueue { margin-left:0 }
+#ytLibrary #queue.lyricSheet { white-space:pre-wrap; line-height:1.7; padding:1em; }
+#ytLibrary #queue .radioStart { width:100%; background:#e0edff; color:#00489d; }
