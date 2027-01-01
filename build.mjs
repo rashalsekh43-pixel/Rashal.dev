@@ -44,14 +44,38 @@ if (process.env.CF_PAGES_BRANCH === 'music-innertube-check') {
 }
 
 if(process.env.CF_PAGES_BRANCH==='music-innertube-check'){
- const host='https://rashal-dev.pages.dev';
- const js=await (await fetch(host+'/music.js?release=c994298')).text();
- console.log('Live check interface',js.includes('showExtra'));
- for(const q of ['Khatta Flow','Malanga','Arijit Singh','Karan Aujla','qVcHlaFZf6A&mode=radio','qVcHlaFZf6A&mode=lyrics']){
-  try{
-   const res=await fetch(host+'/api/music?q='+q,{signal:AbortSignal.timeout(19000)});
-   const data=await res.json();
-   console.log('Live check',q,res.status,data.songs?.length,!!data.lyrics,data.error||'');
-  }catch{console.log('Live check failed',q)}
- }
+ const {execFileSync}=await import('node:child_process');
+ const fs=await import('node:fs');
+ const files=[...fs.readFileSync('script.js','utf8').matchAll(/file: "(Sm\.music\/[^"]+\.mp3)"/g)];
+ for(const [,file] of files)if(fs.statSync('dist/'+file).size<100000)throw Error('Missing music');
+ console.log('Live check music files',files.length);
+ execFileSync('npm',['install','--no-save','--ignore-scripts','--no-audit','--no-fund','playwright-core@1.56.1','@sparticuz/chromium@141.0.0'],{stdio:'inherit'});
+ const chrome=(await import('@sparticuz/chromium')).default;
+ const {chromium}=await import('playwright-core');
+ const browser=await chromium.launch({args:chrome.args,executablePath:await chrome.executablePath()});
+ const server=(await import('node:child_process')).spawn('node',['preview.mjs'],{env:{...process.env,PORT:'4173'}});
+ try{
+  await new Promise(r=>setTimeout(r,1200));
+  const page=await browser.newPage();
+  page.setDefaultTimeout(6000);
+  page.on('pageerror',e=>console.log('Live check JS error',e.message));
+  for(const width of [390,1440]){
+   await page.setViewportSize({width,height:840});
+   await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+   await page.click('#vibeBtn');await page.click('#onlineBtn');
+   await page.click('#ytPlay');
+   await page.waitForFunction(()=>Number(document.querySelector('#ytSeek').value)>0);
+   console.log('Live check audio',width,await page.innerText('#musicStatus'),await page.inputValue('#ytSeek'),await page.locator('iframe').count());
+   await page.click('#ytNext');
+   await page.waitForFunction(()=>Number(document.querySelector('#ytSeek').value)>0);
+   console.log('Live check next',await page.innerText('#ytNow'));
+   await page.click('#ytPlay');
+   await page.fill('#query','https://music.youtube.com/watch?v=78iVnV4HU9Y');
+   await page.press('#query','Enter');
+   await page.waitForSelector('#attachAudio');
+   await page.setInputFiles('#audioFile',files[0][1]);
+   await page.waitForFunction(()=>Number(document.querySelector('#ytSeek').value)>0);
+   console.log('Live check file',await page.innerText('#musicStatus'));
+  }
+ } finally {server.kill();await browser.close()}
 }

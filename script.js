@@ -292,6 +292,7 @@ const projects = [
       const button = document.createElement("button");
       button.className = "retro-track";
       button.dataset.index = i;
+      button.dataset.audio = t.file;
       button.dataset.artist = t.artist;
       button.innerHTML = `<img src="${t.art}" width="42" height="42" alt=""><span><b class="retro-track-name">${t.name}</b><small>${t.artist}</small></span>`;
       button.onclick = () => {
