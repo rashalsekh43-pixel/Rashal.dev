@@ -73,9 +73,14 @@ if(process.env.CF_PAGES_BRANCH==='music-innertube-check'){
    await page.fill('#query','https://music.youtube.com/watch?v=78iVnV4HU9Y');
    await page.press('#query','Enter');
    await page.waitForSelector('#attachAudio');
-   await page.setInputFiles('#audioFile',files[0][1]);
+   const [chooser]=await Promise.all([page.waitForEvent('filechooser'),page.click('#attachAudio')]);
+   await chooser.setFiles(files[0][1]);
    await page.waitForFunction(()=>Number(document.querySelector('#ytSeek').value)>0);
    console.log('Live check file',await page.innerText('#musicStatus'));
+   await page.click('#playerMinimise');
+   const before=Number(await page.inputValue('#ytSeek'));
+   await page.waitForFunction(x=>Number(document.querySelector('#ytSeek').value)>x,before);
+   console.log('Live check mini',width,await page.isVisible('#ytExpand'));
   }
  } finally {server.kill();await browser.close()}
 }
