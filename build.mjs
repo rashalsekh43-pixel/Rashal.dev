@@ -36,3 +36,9 @@ renameSync(root, "dist");
 console.log(
   "Built static assets in dist. Run Pages from the repository root to include functions/.",
 );
+
+if (process.env.CF_PAGES_BRANCH === 'music-innertube-check') {
+  const {execFileSync}=await import('node:child_process');
+  execFileSync('node',['--check','music.js']);
+  execFileSync('node',['tests/music.mjs'],{stdio:'inherit'});
+}

@@ -6,11 +6,10 @@ Select YouTube to use the online player. Choose a song or paste a public YouTube
 
 Minimise keeps the official video frame visible. Close stops playback. Queue, recent videos, favourites and settings are stored on this device. Search metadata expires after 29 days on load.
 
-## Catalog search
+## Catalog and playback
 
-1. Enable YouTube Data API v3 in Google Cloud. Restrict the key to that API. Server requests do not send a browser referrer.
-2. In Cloudflare Pages settings for rashal-dev, save YOUTUBE_API_KEY as an encrypted secret separately for Production and Preview. Only allow trusted preview branches access to the secret. Redeploy both environments after changes.
-3. Production uses CONTACT_DB and RATE_SALT. The music_limits table is already provisioned. For a new database run the SQL at the top of functions/api/music.js. Production limits cache misses to six per IP per minute. Without D1, preview limits are per isolate. Search results are cached for 15 minutes. Typing waits 950 ms and requires three characters. Submit shorter queries manually.
-4. Verify /api/music?q=Malanga returns songs and select a result. Confirm playback time advances in the visible player and after minimising. A configured:false response means the deployment lacks the secret.
+Search uses the unofficial InnerTube WEB_REMIX catalog. Google Data API search remains a fallback when YOUTUBE_API_KEY is configured on production. Never commit credentials. InnerTube response formats and availability can change without notice. The Cloudflare Pages build and Pages Functions may encounter different network restrictions.
 
-YouTube embeds use the [IFrame Player API](https://developers.google.com/youtube/iframe_api_reference). Catalog queries use [search.list](https://developers.google.com/youtube/v3/docs/search/list).
+Library → Lyrics requests the lyrics tab for the current song, when provided. Library → Radio lists up-next recommendations. Play radio replaces the queue starting with the selected seed and plays the first suggestion. Both use the first queued song when none is playing. Playback uses the visible YouTube IFrame API. The tested anonymous player requests provided no direct audio.
+
+The existing CONTACT_DB music_limits table and RATE_SALT apply to uncached requests in production. Preview uses per-isolate counters. Search and station lists cache for 15 minutes. Lyrics responses use no-store.

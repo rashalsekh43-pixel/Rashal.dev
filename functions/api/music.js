@@ -1,3 +1,4 @@
+import { catalog, station } from '../../catalog.mjs';
 // Run once on production D1:
 // CREATE TABLE IF NOT EXISTS music_limits (bucket TEXT PRIMARY KEY, hits INTEGER NOT NULL, expires INTEGER NOT NULL);
 const windows = new Map();
@@ -47,16 +48,26 @@ export async function onRequestGet({ request, env, waitUntil }) {
     .replace(/\s+/g, " ");
   if (!q || q.length > 100 || /^https?:/i.test(q))
     return reply({ error: "invalid" }, 400);
-  if (!env.YOUTUBE_API_KEY) return reply({ configured: false });
+  const mode=new URL(request.url).searchParams.get('mode')||'search';
+  if(!['search','radio','lyrics'].includes(mode) || (mode!=='search'&&!/^[\w-]{11}$/.test(q)))
+    return reply({error:'invalid'},400);
   const cache = globalThis.caches?.default;
   const key = new URL(
-    "/api/music?q=" + encodeURIComponent(q.toLowerCase()),
+    "/api/music?mode="+mode+"&q=" + encodeURIComponent(mode==="search"?q.toLowerCase():q),
     request.url,
   ).href;
   try {
     const hit = await cache?.match(key);
     if (hit) return hit;
     if (!(await permitted(request, env))) return reply({ error: "slow" }, 429);
+    try {
+      const data=mode==='search'?await catalog(q):await station(q,mode);
+      const result=reply(data);
+      if(cache && waitUntil && data.songs) waitUntil(cache.put(key,result.clone()).catch(()=>{}));
+      return result;
+    } catch {
+      if(mode!=='search'||!env.YOUTUBE_API_KEY) return reply({error:'unavailable'},503);
+    }
     const url = new URL("https://www.googleapis.com/youtube/v3/search");
     url.search = new URLSearchParams({
       part: "snippet",
