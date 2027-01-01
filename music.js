@@ -5,7 +5,6 @@
   const online = byId("online");
   const screen = byId("screen");
   const status = byId("musicStatus");
-  const external = byId("openMusic");
   const results = byId("results");
   const initial = [
     {
@@ -86,185 +85,305 @@
     return api;
   }
 
+  const panel = byId("videoPanel"),
+    input = byId("query"),
+    play = byId("ytPlay"),
+    seek = byId("ytSeek"),
+    volume = byId("ytVolume");
+  let tab = "Queue",
+    recent = [],
+    faves = [],
+    shuffle = false,
+    repeat = false,
+    timer,
+    ready = false,
+    watchdog;
+  const fresh = (item) =>
+    item &&
+    (validVideo(item.video) || validList(item.list)) &&
+    (!item.saved || Date.now() - item.saved < 29 * 86400000);
+  try {
+    const data = JSON.parse(localStorage.rashalFM || "{}");
+    queue = (data.queue || initial).filter(fresh);
+    recent = (data.recent || []).filter(fresh);
+    faves = (data.faves || []).filter(fresh);
+    shuffle = !!data.shuffle;
+    repeat = !!data.repeat;
+    volume.value = data.volume ?? 80;
+  } catch {
+    volume.value = 80;
+  }
+  function persist() {
+    try {
+      localStorage.rashalFM = JSON.stringify({
+        queue,
+        recent,
+        faves,
+        shuffle,
+        repeat,
+        volume: volume.value,
+      });
+    } catch {}
+  }
   function stop() {
     generation++;
-    player?.destroy();
+    clearTimeout(watchdog);
+    ready = false;
+    player?.destroy?.();
     player = null;
     active = null;
     screen.replaceChildren();
-    screen.hidden = true;
+    screen.hidden = panel.hidden = true;
   }
-
+  function setPlaying(playing) {
+    play.textContent = playing ? "Ⅱ" : "▶";
+    play.ariaLabel = playing ? "Pause" : "Play";
+  }
+  function move(step) {
+    if (!queue.length) return;
+    const i = queue.indexOf(active),
+      n = queue.length;
+    const offset =
+      shuffle && n > 1 ? 1 + Math.floor(Math.random() * (n - 1)) : step;
+    select(queue[(i + n + offset) % n]);
+  }
+  function failure(message) {
+    stop();
+    status.textContent = message;
+    renderQueue();
+    if (dialog.classList.contains("ytMini")) expand();
+    online.scrollTop = 0;
+  }
   async function select(item) {
     clearResults();
     stop();
-    search?.abort();
-    const current = generation;
+    audio.pause();
     active = item;
-    renderQueue();
-    external.href =
-      "https://music.youtube.com/" +
-      (item.video ? "watch?v=" + item.video : "playlist?list=" + item.list);
-    status.textContent = "Connecting to YouTube…";
-    const failed = (event) => {
-      if (current !== generation) return;
-      console.warn("YouTube player error", event.data);
-      status.textContent = [101, 150].includes(event.data)
-        ? "Embedding disabled. Open this track on YouTube Music."
-        : "Can’t play here. Try YouTube Music or My collection.";
-      const local = [...dialog.querySelectorAll(".retro-track")].find(
-        (button) =>
-          button.querySelector(".retro-track-name").textContent ===
-          active.title,
-      );
-      if (local) {
-        const fallback = document.createElement("button");
-        fallback.className = "local-fallback";
-        fallback.textContent = "Play " + active.title + " from My collection";
-        fallback.onclick = () => {
-          switchSource(true);
-          local.click();
-        };
-        status.append(fallback);
-      }
+    const version = generation;
+    const unavailable = () => {
+      if (version === generation)
+        failure(
+          "YouTube couldn’t connect. Check your connection or play from My collection.",
+        );
     };
+    status.textContent = "Connecting to YouTube…";
+    setPlaying(false);
+    seek.value = 0;
+    renderQueue();
+    panel.hidden = screen.hidden = false;
+    online.scrollTop = 0;
     try {
       const YT = await loadApi();
-      if (current !== generation || !dialog.open || online.hidden) return;
-      const target = document.createElement("div");
-      screen.append(target);
-      screen.hidden = false;
-      const upcoming = queue
-        .slice(queue.indexOf(item) + 1)
-        .filter((song) => song.video);
-      const params = { origin: location.origin, playsinline: 1, autoplay: 0 };
-      if (item.list)
-        Object.assign(params, { listType: "playlist", list: item.list });
-      else if (upcoming.length)
-        params.playlist = upcoming.map((song) => song.video).join(",");
-      player = new YT.Player(target, {
+      if (version !== generation) return;
+      const mount = document.createElement("div");
+      screen.replaceChildren(mount);
+      watchdog = setTimeout(unavailable, 15000);
+      player = new YT.Player(mount, {
         width: "100%",
         height: "100%",
         videoId: item.video,
-        playerVars: params,
+        playerVars: {
+          origin: location.origin,
+          playsinline: 1,
+          controls: 1,
+          ...(item.list ? { listType: "playlist", list: item.list } : {}),
+        },
         events: {
-          onReady() {
-            if (current === generation)
-              status.textContent = "Press play in the YouTube player.";
+          onReady(e) {
+            if (version !== generation) return;
+            clearTimeout(watchdog);
+            ready = true;
+            status.textContent = "Press play in the video if needed.";
+            e.target.setVolume(+volume.value);
+            e.target.playVideo();
           },
-          onError: failed,
-          onStateChange(event) {
-            if (current !== generation || event.data !== 1) return;
-            const id = new URL(event.target.getVideoUrl()).searchParams.get(
-              "v",
+          onAutoplayBlocked() {
+            if (version === generation)
+              status.textContent = "Tap play inside the video to start.";
+          },
+          onError(e) {
+            if (version !== generation) return;
+            failure(
+              [101, 150].includes(e.data)
+                ? "The owner doesn’t allow embedded playback. Choose another version."
+                : "This video can’t play here. Try a different result or My collection.",
             );
-            active = queue.find((song) => song.video === id) || item;
-            status.textContent = "Playing on YouTube";
-            if (validVideo(id))
-              external.href = "https://music.youtube.com/watch?v=" + id;
-            renderQueue();
+          },
+          onStateChange(e) {
+            if (version !== generation) return;
+            setPlaying(e.data === 1);
+            if (e.data === 1) {
+              audio.pause();
+              const meta = e.target.getVideoData?.();
+              if (meta?.title && item.video && item.artist === item.video) {
+                item.title = meta.title;
+                item.artist = meta.author || "YouTube";
+              }
+              recent = [
+                item,
+                ...recent.filter((x) => key(x) !== key(item)),
+              ].slice(0, 30);
+              status.textContent = "Playing · " + item.title;
+              renderQueue();
+            } else if (e.data === 0) {
+              if (repeat) {
+                e.target.seekTo(0, true);
+                e.target.playVideo();
+              } else if (
+                !item.list ||
+                e.target.getPlaylistIndex() ===
+                  e.target.getPlaylist()?.length - 1
+              )
+                move(1);
+            }
           },
         },
       });
-      screen.scrollIntoView({ block: "nearest" });
     } catch {
-      if (current !== generation || !dialog.open || online.hidden) return;
-      // The plain embed can still work when a browser blocks the JS API.
-      const frame = document.createElement("iframe");
-      const url = new URL(
-        "https://www.youtube.com/embed/" + (item.video || "videoseries"),
-      );
-      if (item.list) url.searchParams.set("list", item.list);
-      url.searchParams.set("playsinline", "1");
-      frame.title = "YouTube — " + item.title;
-      frame.allowFullscreen = true;
-      frame.allow = "encrypted-media; picture-in-picture";
-      frame.referrerPolicy = "strict-origin-when-cross-origin";
-      frame.src = url.href;
-      screen.replaceChildren(frame);
-      screen.hidden = false;
-      status.textContent = "If playback is blocked, open YouTube Music.";
+      unavailable();
     }
   }
-
+  play.onclick = () => {
+    if (ready)
+      player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo();
+  };
+  byId("ytPrev").onclick = () =>
+    active?.list && ready ? player.previousVideo() : move(-1);
+  byId("ytNext").onclick = () =>
+    active?.list && ready ? player.nextVideo() : move(1);
+  volume.oninput = () => {
+    if (ready) player.setVolume(+volume.value);
+    persist();
+  };
+  seek.oninput = () => {
+    if (ready) player.seekTo((player.getDuration() * seek.value) / 100, true);
+  };
+  setInterval(() => {
+    if (!ready || !player?.getDuration) return;
+    const duration = player.getDuration();
+    if (duration && !seek.matches(":active"))
+      seek.value = (100 * player.getCurrentTime()) / duration;
+  }, 600);
+  byId("ytShuffle").onclick = () => {
+    shuffle = !shuffle;
+    renderQueue();
+  };
+  byId("ytRepeat").onclick = () => {
+    repeat = !repeat;
+    renderQueue();
+  };
+  function enqueue(item) {
+    let existing = queue.find((x) => key(x) === key(item));
+    if (!existing) queue.push(item);
+    renderQueue();
+    return existing || item;
+  }
   function row(item, index, isResult) {
     const wrapper = document.createElement("div");
     wrapper.className = "song";
     const choose = document.createElement("button");
-    const number = document.createElement("span");
-    number.textContent = String(index + 1).padStart(2, "0");
-    const title = document.createElement("strong");
+    const title = document.createElement("strong"),
+      artist = document.createElement("small");
     title.textContent = item.title;
-    const artist = document.createElement("small");
     artist.textContent = item.artist;
     title.append(artist);
-    choose.append(number, title);
-    if (item === active) choose.setAttribute("aria-current", "true");
-    choose.onclick = () => {
-      let song = queue.find((song) => key(song) === key(item));
-      if (!song) {
-        song = item;
-        queue.push(song);
-      }
-      switchSource(false);
-      select(song);
+    if (validVideo(item.video)) {
+      const image = new Image();
+      image.alt = "";
+      image.loading = "lazy";
+      const artwork = {
+        qVcHlaFZf6A: "lunch",
+        "3beb3HXqCms": "nanchaku",
+        De9VIp37CjY: "hola",
+        "VEQ-XJWiQMM": "11k",
+      }[item.video];
+      image.onerror = () => image.replaceWith(document.createTextNode("♫"));
+      image.src = artwork
+        ? "assets/covers/" + artwork + ".webp"
+        : "https://i.ytimg.com/vi/" + item.video + "/mqdefault.jpg";
+      choose.append(image);
+    }
+    choose.append(title);
+    if (active && key(active) === key(item))
+      choose.setAttribute("aria-current", "true");
+    choose.onclick = () => select(enqueue(item));
+    const fav = document.createElement("button");
+    function sync() {
+      const liked = faves.some((x) => key(x) === key(item));
+      fav.textContent = liked ? "♥" : "♡";
+      fav.ariaLabel = (liked ? "Unfavourite " : "Favourite ") + item.title;
+      fav.setAttribute("aria-pressed", liked);
+    }
+    sync();
+    fav.onclick = () => {
+      faves = faves.some((x) => key(x) === key(item))
+        ? faves.filter((x) => key(x) !== key(item))
+        : [item, ...faves];
+      sync();
+      renderQueue();
     };
     const action = document.createElement("button");
     action.textContent = isResult ? "+" : "×";
-    action.setAttribute(
-      "aria-label",
-      (isResult ? "Queue " : "Remove ") + item.title,
-    );
+    action.ariaLabel = (isResult ? "Queue " : "Remove ") + item.title;
     action.onclick = () => {
       if (isResult) {
-        if (!queue.some((song) => key(song) === key(item))) queue.push(item);
-        status.textContent = "Queued for the next selection.";
+        enqueue(item);
+        status.textContent = "In queue · " + item.title;
       } else {
         queue.splice(index, 1);
         if (active === item) {
           stop();
           status.textContent = "Choose a track.";
         }
+        renderQueue();
       }
-      renderQueue();
     };
-    wrapper.append(choose, action);
+    wrapper.append(choose, fav, action);
     return wrapper;
   }
-
   function renderQueue() {
+    persist();
+    byId("ytShuffle").setAttribute("aria-pressed", shuffle);
+    byId("ytRepeat").setAttribute("aria-pressed", repeat);
+    const lists = { Queue: queue, Recent: recent, Faves: faves };
+    for (const name of Object.keys(lists)) {
+      const btn = byId("yt" + name);
+      btn.setAttribute("aria-pressed", name === tab);
+      btn.onclick = () => {
+        tab = name;
+        renderQueue();
+      };
+    }
+    byId("resetQueue").hidden = tab !== "Queue";
     byId("queue").replaceChildren(
-      ...queue.map((song, i) => row(song, i, false)),
+      ...lists[tab].map((song, i) => row(song, i, tab !== "Queue")),
     );
+    if (!lists[tab].length)
+      byId("queue").textContent =
+        tab === "Faves" ? "Tap ♡ to save a song." : "No songs yet.";
   }
-
-  const input = byId("query");
-  const tracks = [...dialog.querySelectorAll(".retro-track")];
-
-  function clearResults() {
+  function cancelSearch() {
+    clearTimeout(timer);
     search?.abort();
-    input.value = "";
+    search = null;
+    results.removeAttribute("aria-busy");
     results.replaceChildren();
-    external.textContent = "YouTube Music";
-    external.href = "https://music.youtube.com/";
   }
-
+  function clearResults() {
+    cancelSearch();
+    input.value = "";
+  }
+  const tracks = [...dialog.querySelectorAll(".retro-track")];
   function filterCollection() {
-    search?.abort();
+    cancelSearch();
     results.replaceChildren();
     const text = input.value.trim().toLowerCase();
     if (!text || /^https?:/i.test(text)) {
-      external.textContent = "YouTube Music";
-      external.href = "https://music.youtube.com/";
       status.textContent = text
         ? "Press Search to load this link."
         : "Search by title or artist.";
       return;
     }
-    external.href =
-      "https://music.youtube.com/search?q=" +
-      encodeURIComponent(text.slice(0, 100));
-    external.textContent = "Search YouTube Music";
     for (const track of tracks) {
       const title = track.querySelector(".retro-track-name").textContent;
       const name = (title + " " + track.dataset.artist).toLowerCase();
@@ -284,103 +403,181 @@
       };
       results.append(play);
     }
+    for (const song of queue) {
+      const name = (song.title + " " + song.artist).toLowerCase();
+      if (text.split(/\s+/).every((word) => name.includes(word)))
+        results.append(row(song, 0, true));
+    }
     status.textContent = results.childElementCount
-      ? "My collection"
+      ? "Saved songs"
       : "No local matches. Search online.";
   }
-
-  input.addEventListener("input", filterCollection);
-
-  function reset() {
-    search?.abort();
-    stop();
-    queue = initial.slice();
-    clearResults();
-    status.textContent = "Search by title or artist.";
-    external.href = "https://music.youtube.com/";
-    renderQueue();
+  function decode(text) {
+    return text.replace(
+      /&(amp|quot|#39|lt|gt);/g,
+      (_, code) =>
+        ({ amp: "&", quot: '"', "#39": "'", lt: "<", gt: ">" })[code],
+    );
   }
-
-  byId("songSearch").onsubmit = async (event) => {
-    event.preventDefault();
-    search?.abort();
-    filterCollection();
+  async function runSearch() {
     const text = input.value.trim();
-    if (!text) return;
+    if (!text || search?.query === text) return;
+    filterCollection();
     if (/^https?:/i.test(text)) {
       let item;
       try {
         item = parseLink(text);
-      } catch {
-        /* malformed URL */
-      }
+      } catch {}
       if (!item) {
         status.textContent = "Paste a valid YouTube song or playlist link.";
         return;
       }
-      clearResults();
-      switchSource(false);
-      const existing = queue.find((song) => key(song) === key(item));
-      if (!existing) queue.unshift(item);
-      select(existing || item);
+      select(enqueue({ ...item, saved: Date.now() }));
       return;
     }
-    const query = encodeURIComponent(text.slice(0, 100));
-    external.href = "https://music.youtube.com/search?q=" + query;
-    const local = initial.filter((song) =>
-      (song.title + " " + song.artist)
-        .toLowerCase()
-        .includes(text.toLowerCase()),
-    );
-    status.textContent = "Searching YouTube…";
-    search = new AbortController();
-    const { signal } = search;
-    let songs = local;
-    let message =
-      "For more songs, search YouTube Music and paste a share link.";
-    try {
-      const response = await fetch("/api/music?q=" + query, { signal });
-      if (
-        response.ok &&
-        response.headers.get("content-type")?.includes("application/json")
-      ) {
-        const data = await response.json();
-        if (Array.isArray(data.songs)) {
-          songs = data.songs.filter((song) => validVideo(song.video));
-          message = songs.length ? "YouTube results" : "No matching tracks.";
-        }
-      }
-    } catch {
-      /* The collection and external search still work offline. */
+    if (text.length > 100) {
+      status.textContent = "Try a shorter title or artist name.";
+      return;
     }
-    if (signal.aborted) return;
-    status.textContent = message;
-    results.append(...songs.map((song, i) => row(song, i, true)));
+    const controller = new AbortController();
+    search = controller;
+    controller.query = text;
+    results.setAttribute("aria-busy", "true");
+    status.textContent = "Searching YouTube…";
+    try {
+      const res = await fetch("/api/music?q=" + encodeURIComponent(text), {
+        signal: AbortSignal.any([
+          controller.signal,
+          AbortSignal.timeout(12000),
+        ]),
+      });
+      const data = await res.json();
+      if (controller.signal.aborted) return;
+      if (data.configured === false) {
+        status.textContent =
+          "Song search isn’t connected yet. Paste a YouTube link or play a saved song.";
+        return;
+      }
+      if (!res.ok) {
+        status.textContent =
+          {
+            slow: "Please wait a minute before searching again.",
+            quota:
+              "Today’s YouTube search limit has been reached. You can still paste a link.",
+          }[data.error] ||
+          "YouTube search is temporarily unavailable. Try a link or a saved song.";
+        return;
+      }
+      const songs = data.songs.map((s) => ({
+        ...s,
+        title: decode(s.title),
+        artist: decode(s.artist).replace(/ - Topic$/, ""),
+        saved: Date.now(),
+      }));
+      status.textContent = songs.length
+        ? "YouTube · " + songs.length + " results"
+        : "No YouTube matches. Try another spelling.";
+      results.querySelectorAll(".song").forEach((el) => el.remove());
+      results.prepend(...songs.map((s, i) => row(s, i, true)));
+      results.scrollTop = 0;
+    } catch {
+      if (!controller.signal.aborted)
+        status.textContent =
+          "Search couldn’t connect. Check your network and try again.";
+    } finally {
+      if (search === controller) {
+        search = null;
+        results.removeAttribute("aria-busy");
+      }
+    }
+  }
+  input.oninput = () => {
+    filterCollection();
+    const q = input.value.trim();
+    if (q.length >= 3 && !/^https?:/i.test(q))
+      timer = setTimeout(runSearch, 950);
   };
-
+  byId("songSearch").onsubmit = (e) => {
+    e.preventDefault();
+    clearTimeout(timer);
+    runSearch();
+  };
   function switchSource(local) {
     if (local === online.hidden) return;
     clearResults();
-    if (local) {
-      search?.abort();
-      stop();
-      renderQueue();
-      status.textContent = "Search by title or artist.";
-    } else audio.pause();
+    if (local) stop();
+    else audio.pause();
     online.hidden = local;
     byId("collection").hidden = !local;
     byId("localBtn").setAttribute("aria-pressed", local);
     byId("onlineBtn").setAttribute("aria-pressed", !local);
+    status.textContent = "Search by title or artist.";
+    renderQueue();
   }
-
   byId("localBtn").onclick = () => switchSource(true);
   byId("onlineBtn").onclick = () => switchSource(false);
-  byId("resetQueue").onclick = reset;
+  byId("resetQueue").onclick = () => {
+    stop();
+    clearResults();
+    queue = initial.slice();
+    renderQueue();
+    status.textContent = "Queue restored.";
+  };
+  function expand() {
+    dialog.close();
+    dialog.classList.remove("ytMini");
+    byId("ytExpand").hidden = true;
+    dialog.showModal();
+    online.scrollTop = 0;
+  }
+  byId("ytExpand").onclick = expand;
+  byId("playerMinimise").addEventListener(
+    "click",
+    () => {
+      if (!active) return;
+      dialog.close();
+      dialog.classList.add("ytMini");
+      byId("ytExpand").hidden = false;
+      dialog.show();
+      online.scrollTop = 0;
+    },
+    true,
+  );
   dialog.addEventListener("close", () => {
+    if (dialog.open) return;
+    dialog.classList.remove("ytMini");
+    byId("ytExpand").hidden = true;
     clearResults();
     stop();
     renderQueue();
     status.textContent = "Search by title or artist.";
   });
+  audio.addEventListener("play", () => {
+    if (dialog.classList.contains("ytMini")) dialog.close();
+    if (active) switchSource(true);
+  });
+  const mini = byId("localMini");
+  function syncMini() {
+    byId("miniTitle").textContent = byId("retroTrackTitle").textContent;
+    byId("miniToggle").textContent = audio.paused ? "▶" : "Ⅱ";
+    byId("miniToggle").ariaLabel = audio.paused ? "Play" : "Pause";
+  }
+  byId("miniTitle").onclick = () => byId("vibeBtn").click();
+  byId("miniToggle").onclick = () => byId("retroPlay").click();
+  byId("miniClose").onclick = () => {
+    audio.pause();
+    mini.hidden = true;
+  };
+  byId("playerMinimise").addEventListener("click", () => {
+    if (online.hidden && !audio.paused) {
+      syncMini();
+      mini.hidden = false;
+    }
+  });
+  for (const event of ["play", "pause", "loadedmetadata"])
+    audio.addEventListener(event, syncMini);
+  new MutationObserver(() => {
+    if (dialog.open) mini.hidden = true;
+  }).observe(dialog, { attributes: true, attributeFilter: ["open"] });
   renderQueue();
 })();

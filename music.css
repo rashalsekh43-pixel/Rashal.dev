@@ -957,3 +957,238 @@
     --mobile-shift: -57%;
   }
 }
+
+/* YouTube shares the FM shell. Keep the video separate from scrolling lists. */
+#retroPlayer [hidden] {
+  display: none !important;
+}
+#retroPlayer .sources {
+  width: max-content;
+  max-width: 100%;
+}
+#retroPlayer .sources button {
+  flex: 0 0 auto;
+  min-width: max-content;
+}
+#retroPlayer #online {
+  font-size: 15px;
+  bottom: max(3dvh, env(safe-area-inset-bottom));
+  max-height: none;
+  height: fit-content;
+  max-height: calc(97dvh - max(12dvh, 78px));
+  padding: clamp(12px, 2vw, 22px);
+}
+#online .song img {
+  width: clamp(60px, 13vw, 92px);
+  aspect-ratio: 16/9;
+  border-radius: 7px;
+  object-fit: cover;
+}
+#online .song {
+  gap: 1px;
+}
+#online .song button:first-child {
+  padding: 6px 2px;
+}
+#online .song strong {
+  font-size: 14px;
+  line-height: 1.3;
+}
+#online .song button[aria-pressed] {
+  font-size: 21px;
+  color: #b33b49;
+}
+#online .queue-head,
+#ytOptions,
+#ytControls,
+#ytOptions label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#online .queue-head {
+  margin: 8px 0;
+  justify-content: flex-start;
+  font-size: 14px;
+}
+#online .queue-head button,
+#ytOptions button {
+  padding: 0 8px;
+}
+#online #resetQueue {
+  margin-left: auto;
+}
+#online :is(.queue-head, #ytOptions) [aria-pressed="true"] {
+  background: #e0edff;
+  color: #00489d;
+}
+#ytControls {
+  padding-top: 4px;
+  font-size: 13px;
+}
+#ytOptions {
+  font-size: 13px;
+}
+#ytOptions label {
+  margin-left: auto;
+  min-width: 0;
+}
+#ytVolume {
+  width: min(100px, 20vw);
+}
+#ytSeek {
+  width: 20px;
+}
+#online #screen {
+  margin: auto;
+  width: min(100%, 64dvh);
+  aspect-ratio: 16/9;
+  min-width: 200px;
+}
+#online:has(#videoPanel:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+}
+#online:has(#videoPanel:not([hidden]))
+  > :is(form, .music-info, #videoPanel, .queue-head) {
+  flex: none;
+}
+#online #results:not(:empty) {
+  min-height: 76px;
+}
+#online #queue {
+  min-height: 68px;
+}
+#results[aria-busy]:before {
+  display: block;
+  content: "";
+  height: 116px;
+  background: repeating-linear-gradient(#edeae6 0 48px, transparent 48px 58px);
+  border-radius: 10px;
+  animation: fmLoad 1s alternate infinite;
+}
+@keyframes fmLoad {
+  to {
+    opacity: 0.42;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #online .song {
+    animation: fmEnter 0.2s ease-out;
+  }
+}
+@keyframes fmEnter {
+  from {
+    opacity: 0.3;
+    transform: translateY(3px);
+  }
+}
+body:has(#retroPlayer.ytMini):not(:has(dialog:modal)) {
+  overflow-y: auto;
+}
+#retroPlayer.ytMini {
+  position: fixed;
+  inset: auto 10px max(12px, env(safe-area-inset-bottom)) auto;
+  width: min(370px, 95vw);
+  height: auto;
+  border-radius: 18px;
+  z-index: 9999;
+  box-shadow: 0 8px 34px #0005;
+}
+#retroPlayer.ytMini #online {
+  position: static;
+  translate: none;
+  width: 100%;
+  padding: 6px;
+  max-height: none;
+  border-radius: 0;
+}
+#retroPlayer.ytMini :is(.fmTop, #online > :not(#videoPanel), #ytOptions) {
+  display: none;
+}
+#retroPlayer.ytMini #screen {
+  width: 100%;
+  height: 200px;
+}
+#retroPlayer #ytExpand {
+  padding: 0 8px;
+}
+@media (max-width: 480px) {
+  #retroPlayer .fmTop {
+    gap: 3px;
+    inset-inline: 2vw;
+  }
+  #retroPlayer .sources button {
+    padding-inline: 10px;
+  }
+  #online .queue-head {
+    gap: 1px;
+    font-size: 13px;
+  }
+  #online .queue-head button {
+    padding: 0 6px;
+  }
+  #online .music-info {
+    margin: 8px 0;
+  }
+}
+#localMini:not([hidden]) {
+  position: fixed;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  right: 15px;
+  background: #251e1be8;
+  color: white;
+  border-radius: 26px;
+  padding: 4px 8px;
+  z-index: 50;
+  box-shadow: 0 6px 25px #0003;
+  backdrop-filter: blur(12px);
+}
+#localMini button {
+  min-width: 44px;
+  height: 44px;
+  font-size: 15px;
+}
+#miniTitle {
+  max-width: 46vw;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+#retroPlayer #songSearch {
+  flex-wrap: nowrap;
+}
+#retroPlayer #songSearch button {
+  width: auto;
+}
+#retroPlayer #songSearch #query {
+  flex-basis: 0;
+}
+@media (max-height: 670px) and (min-width: 650px) {
+  #retroPlayer #online:has(#videoPanel:not([hidden])) {
+    width: 96%;
+    padding-left: 46vw;
+    min-height: min(82dvh, 410px);
+  }
+  #videoPanel {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    width: 43vw;
+  }
+  #retroPlayer #online #screen {
+    height: 200px;
+  }
+  #retroPlayer.ytMini #videoPanel {
+    position: static;
+    width: 100%;
+  }
+  #retroPlayer.ytMini #online:has(#videoPanel:not([hidden])) {
+    min-height: 0;
+    padding: 6px;
+    width: 100%;
+  }
+}

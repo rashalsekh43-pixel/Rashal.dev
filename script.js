@@ -396,14 +396,26 @@ const projects = [
   prevBtn.addEventListener("click", playPrev);
   shuffleBtn.addEventListener("click", () => {
     shuffled = !shuffled;
+    try {
+      localStorage.fmShuffle = String(shuffled);
+    } catch {}
     shuffleBtn.setAttribute("aria-pressed", shuffled);
   });
   repeatBtn.addEventListener("click", () => {
     repeated = !repeated;
+    try {
+      localStorage.fmRepeat = String(repeated);
+    } catch {}
     audio.loop = repeated;
     repeatBtn.setAttribute("aria-pressed", repeated);
   });
 
+  try {
+    if (localStorage.fmShuffle === "true") shuffleBtn.click();
+  } catch {}
+  try {
+    if (localStorage.fmRepeat === "true") repeatBtn.click();
+  } catch {}
   audio.addEventListener("timeupdate", () => {
     if (!audio.duration) return;
     progress.value = (audio.currentTime / audio.duration) * 100;
@@ -434,13 +446,15 @@ const projects = [
   });
 
   function openFM() {
-    document.getElementById("localBtn").click();
+    if (player.classList.contains("ytMini")) return get("ytExpand").click();
     player.showModal();
     playBtn.focus({ preventScroll: true });
   }
   vibeBtn.addEventListener("click", openFM);
   document.getElementById("expandPlayer").onclick = openFM;
-  minBtn.addEventListener("click", () => player.close());
+  minBtn.addEventListener("click", () => {
+    if (!player.classList.contains("ytMini")) player.close();
+  });
   closeBtn.addEventListener("click", () => {
     audio.pause();
     setPlaying(false);

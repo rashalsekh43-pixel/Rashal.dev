@@ -288,6 +288,11 @@
         ><button aria-label="Next photograph">→</button>
       </div>
     </dialog>
+    <div id="localMini" hidden>
+      <button id="miniToggle" aria-label="Pause">Ⅱ</button>
+      <button id="miniTitle" title="Open Rashal FM"></button>
+      <button id="miniClose" aria-label="Close music">×</button>
+    </div>
     <dialog id="retroPlayer" aria-label="Rashal FM">
       <div class="artBackdrop" aria-hidden="true"></div>
       <div class="fmTop">
@@ -316,25 +321,36 @@
         </form>
         <div class="music-info">
           <span id="musicStatus" role="status">Search by title or artist.</span>
-          <a
-            id="openMusic"
-            href="https://music.youtube.com/"
-            target="_blank"
-            rel="noopener"
-            >YouTube Music</a
-          >
-          <a
-            href="https://open.spotify.com/playlist/37i9dQZF1EJJDVlaAPdFYn?si=2fbde12394204d22"
-            target="_blank"
-            rel="noopener"
-            >Spotify ↗</a
-          >
+        </div>
+        <div id="videoPanel" hidden>
+          <div id="screen" hidden></div>
+          <div id="ytControls">
+            <button id="ytPrev" aria-label="Previous video">◀◀</button>
+            <button id="ytPlay" aria-label="Play">▶</button>
+            <button id="ytNext" aria-label="Next video">▶▶</button>
+            <input
+              type="range"
+              id="ytSeek"
+              aria-label="Seek video"
+              value="0"
+              step="0.1"
+            />
+            <button id="ytExpand" hidden>Expand</button>
+          </div>
+          <div id="ytOptions">
+            <button id="ytShuffle" aria-pressed="false">Shuffle</button>
+            <button id="ytRepeat" aria-pressed="false">Repeat</button>
+            <label
+              >Volume
+              <input type="range" id="ytVolume" aria-label="YouTube volume"
+            /></label>
+          </div>
         </div>
         <div id="results"></div>
-
-        <div id="screen" hidden></div>
         <div class="queue-head">
-          <h3>Play queue</h3>
+          <button id="ytQueue">Queue</button>
+          <button id="ytRecent">Recent</button>
+          <button id="ytFaves">Favourites</button>
           <button id="resetQueue">Reset</button>
         </div>
         <div id="queue"></div>
