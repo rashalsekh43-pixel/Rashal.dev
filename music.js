@@ -26,7 +26,8 @@
   ];
   const validVideo = (value) => /^[\w-]{11}$/.test(value || "");
   const validList = (value) => /^[\w-]{10,100}$/.test(value || "");
-  const key = (item) => item.video || item.list;
+  const isStream=item=>typeof item?.audius==="string" && /^[a-zA-Z0-9]{3,24}$/.test(item.audius);
+  const key = (item) => isStream(item)?"audius:"+item.audius:item.video || item.list;
   let queue = initial.slice();
   let active;
   const player = new Audio();
@@ -73,7 +74,7 @@
     timer;
   const fresh = (item) =>
     item &&
-    (validVideo(item.video) || validList(item.list)) &&
+    (isStream(item) || validVideo(item.video) || validList(item.list)) &&
     (!item.saved || Date.now() - item.saved < 29 * 86400000);
   try {
     const data = JSON.parse(localStorage.rashalFM || "{}");
@@ -100,6 +101,7 @@
   }
   function stop() {
     generation++;
+    player.onerror=null;
     player.pause();
     player.removeAttribute('src');
     player.load();
@@ -129,7 +131,9 @@
     });
   }
   function source(item) {
-    return files.get(key(item)) || localTrack(item)?.dataset.audio;
+    return files.get(key(item)) || (isStream(item)
+      ? "https://api.audius.co/v1/tracks/"+item.audius+"/stream?app_name=RashalFM"
+      : localTrack(item)?.dataset.audio);
   }
   function move(step) {
     const available=queue.filter(source);
@@ -163,6 +167,12 @@
       return;
     }
     status.textContent='Loading audio…';
+    player.onerror=()=>{
+      if(active!==item || !player.hasAttribute('src'))return;
+      setPlaying(false);
+      status.textContent='This recording is unavailable. Try another result or add your own file.';
+      byId('attachAudio').hidden=false;
+    };
     player.src=url;
     player.volume=Number(volume.value)/100;
     player.loop=repeat;
@@ -184,7 +194,7 @@
   player.onplaying=()=>{
     if(!active)return;
     setPlaying(true);
-    status.textContent='Audio only · '+(files.has(key(active))?'On this device':'My collection');
+    status.textContent='Audio only · '+(files.has(key(active))?'On this device':isStream(active)?'Audius':'My collection');
     recent=[active,...recent.filter(x=>key(x)!==key(active))].slice(0,30);
     renderQueue();
   };
@@ -225,9 +235,10 @@
     const title = document.createElement("strong"),
       artist = document.createElement("small");
     title.textContent = item.title;
-    artist.textContent = item.artist+(source(item)?' · Audio':' · Add file');
+    artist.textContent = isStream(item)?'Audius · '+item.artist+' · '+Math.floor(item.duration/60)+':'+String(item.duration%60).padStart(2,'0'):item.artist+(source(item)?' · Audio':' · Add file');
+    if(isStream(item))wrapper.dataset.provider="audius";
     title.append(artist);
-    if (validVideo(item.video)) {
+    if (isStream(item)||validVideo(item.video)) {
       const image = new Image();
       image.alt = "";
       image.loading = "lazy";
@@ -284,6 +295,13 @@
   }
   library.onclick = () => {showLibrary(shelf.hidden);renderQueue()};
   function coverUrl(item) {
+    if(isStream(item)){
+      try{
+        const art=new URL(item.art);
+        if(art.protocol==="https:" && art.pathname.startsWith("/content/"))return art.href;
+      }catch{}
+      return "assets/favicon.svg";
+    }
     if (!validVideo(item.video)) return "assets/favicon.svg";
     const artwork = {
       qVcHlaFZf6A: "lunch",
@@ -350,6 +368,10 @@
   let loading;
   async function showExtra(mode, target) {
     const seed=active||queue[0];
+    if(isStream(seed)){
+      target.textContent="Radio and lyrics are available for YouTube catalog songs.";
+      return;
+    }
     if(!seed?.video) {
       target.textContent='Choose a song first.';
       return;
@@ -515,9 +537,9 @@
     search = controller;
     controller.query = text;
     results.setAttribute("aria-busy", "true");
-    status.textContent = "Searching YouTube…";
+    status.textContent = "Searching Audius and YouTube…";
     try {
-      const res = await fetch("/api/music?q=" + encodeURIComponent(text), {
+      const res = await fetch("/api/music?streams=1&q=" + encodeURIComponent(text), {
         signal: AbortSignal.any([
           controller.signal,
           AbortSignal.timeout(18000),
@@ -537,7 +559,7 @@
             quota:
               "Today’s YouTube search limit has been reached. You can still paste a link.",
           }[data.error] ||
-          "YouTube search is temporarily unavailable. Try a link or a saved song.";
+          "Music search is temporarily unavailable. Try a link or a saved song.";
         return;
       }
       const songs = data.songs.map((s) => ({
@@ -546,11 +568,11 @@
         artist: decode(s.artist).replace(/ - Topic$/, ""),
         saved: Date.now(),
       }));
-      status.textContent = songs.length
-        ? "YouTube · " + songs.length + " results"
-        : "No YouTube matches. Try another spelling.";
-      results.querySelectorAll(".song").forEach((el) => el.remove());
-      results.prepend(...songs.map((s, i) => row(s, i, true)));
+      const playable=songs.filter(source);
+      const others=songs.filter(song=>!source(song));
+      status.textContent = data.streamOffline?"Audius is temporarily offline. Showing catalog matches.":songs.length?playable.length+" playable · "+others.length+" catalog matches":"No matches. Try another title or artist.";
+      results.querySelectorAll(".song").forEach(el=>el.remove());
+      results.append(...[...playable,...others].map((song,i)=>row(song,i,true)));
       results.scrollTop = 0;
     } catch {
       if (!controller.signal.aborted)

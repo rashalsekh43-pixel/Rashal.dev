@@ -41,6 +41,21 @@ async function permitted(request, env) {
   return count.results[0].hits <= 6;
 }
 
+async function audius(q) {
+  const url = new URL("https://api.audius.co/v1/tracks/search");
+  url.search = new URLSearchParams({query:q,limit:"10",app_name:"RashalFM"});
+  const response=await fetch(url,{signal:AbortSignal.timeout(12500)});
+  if(!response.ok) throw Error("Catalog unavailable");
+  const {data}=await response.json();
+  const normalize=text=>text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu,"");
+  const words=q.split(" ").map(normalize).filter(Boolean);
+  return data.filter(t=>{
+    if(!t.is_streamable || t.is_stream_gated || t.is_unlisted || t.access?.stream===false || !/^[a-zA-Z0-9]{3,24}$/.test(t.id))return false;
+    const label=normalize(t.title+" "+t.user.name+" "+t.user.handle);
+    return words.length && words.every(w=>label.includes(w));
+  }).map(t=>({audius:t.id,title:t.title,artist:t.user.name,art:t.artwork?.["480x480"],duration:t.duration}));
+}
+
 export async function onRequestGet({ request, env, waitUntil }) {
   const q = new URL(request.url).searchParams
     .get("q")
@@ -51,23 +66,27 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const mode=new URL(request.url).searchParams.get('mode')||'search';
   if(!['search','radio','lyrics'].includes(mode) || (mode!=='search'&&!/^[\w-]{11}$/.test(q)))
     return reply({error:'invalid'},400);
+  const streamSearch=mode==="search" && new URL(request.url).searchParams.get("streams")==="1";
   const cache = globalThis.caches?.default;
   const key = new URL(
-    "/api/music?mode="+mode+"&q=" + encodeURIComponent(mode==="search"?q.toLowerCase():q),
+    "/api/music?streams="+Number(streamSearch)+"&mode="+mode+"&q=" + encodeURIComponent(mode==="search"?q.toLowerCase():q),
     request.url,
   ).href;
   try {
     const hit = await cache?.match(key);
     if (hit) return hit;
     if (!(await permitted(request, env))) return reply({ error: "slow" }, 429);
-    try {
-      const data=mode==='search'?await catalog(q):await station(q,mode);
+    const [youtube,streams]=await Promise.all([
+      (mode==="search"?catalog(q):station(q,mode)).catch(()=>null),
+      streamSearch?audius(q).catch(()=>null):Promise.resolve([])
+    ]);
+    if(youtube || streams?.length){
+      const data=streamSearch?{songs:[...(streams||[]),...(youtube?.songs||[])],streamOffline:streams===null}:youtube;
       const result=reply(data);
-      if(cache && waitUntil && data.songs) waitUntil(cache.put(key,result.clone()).catch(()=>{}));
+      if(cache && waitUntil && data.songs && streams!==null) waitUntil(cache.put(key,result.clone()).catch(()=>{}));
       return result;
-    } catch {
-      if(mode!=='search'||!env.YOUTUBE_API_KEY) return reply({error:'unavailable'},503);
     }
+    if(mode!=='search'||!env.YOUTUBE_API_KEY) return reply({error:'unavailable'},503);
     const url = new URL("https://www.googleapis.com/youtube/v3/search");
     url.search = new URLSearchParams({
       part: "snippet",

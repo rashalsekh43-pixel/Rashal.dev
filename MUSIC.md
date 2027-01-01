@@ -11,3 +11,7 @@ Search uses the unofficial InnerTube WEB_REMIX catalog. Google Data API search r
 Library → Lyrics requests the lyrics tab for the current song, when provided. Library → Radio lists up-next recommendations. Play radio replaces the queue starting with the selected seed and plays the first suggestion. Both use the first queued song when none is playing. Audio plays through a native browser audio element.
 
 The existing CONTACT_DB music_limits table and RATE_SALT apply to uncached requests in production. Preview uses per-isolate counters. Search and station lists cache for 15 minutes. Lyrics responses use no-store.
+
+## Online audio
+
+The Online tab requests /api/music with streams=1. Audius results show the uploader, service and duration. The browser plays the public Audius track endpoint directly. Only streamable, ungated results matching the query are listed. Search, artwork and playback depend on provider availability. No audio files are cached by the Pages Function. A track on Audius can be a cover, remix or different recording. YouTube catalog entries remain separate and use matching local audio or a visitor-selected file.
