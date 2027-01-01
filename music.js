@@ -31,6 +31,26 @@
   let queue = initial.slice();
   let active;
   const player = new Audio();
+  const bridge = window.SurloFM;
+  let nativeReady=false, nativeActive=false, nativePlaying=false, nativeQuery=0;
+  const send=(op,args={})=>bridge?.postMessage(JSON.stringify({op,...args}));
+  function nativeSearch(query,signal){
+    return new Promise(resolve=>{
+      const nonce=++nativeQuery;
+      const finish=songs=>{
+        clearTimeout(timer);
+        window.removeEventListener('surlo-state',receive);
+        signal.removeEventListener('abort',cancel);
+        resolve(songs);
+      };
+      const cancel=()=>finish([]);
+      const receive=e=>{if(e.detail?.nonce===nonce)finish(e.detail.songs.filter(s=>validVideo(s.video)))};
+      const timer=setTimeout(cancel,7000);
+      window.addEventListener('surlo-state',receive);
+      signal.addEventListener('abort',cancel,{once:true});
+      send('search',{query,nonce});
+    });
+  }
   const files = new Map();
   let search;
   let generation = 0;
@@ -101,6 +121,8 @@
   }
   function stop() {
     generation++;
+    if(nativeActive)send('stop');
+    nativeActive=nativePlaying=false;
     player.onerror=null;
     player.pause();
     player.removeAttribute('src');
@@ -133,7 +155,7 @@
   function source(item) {
     return files.get(key(item)) || (isStream(item)
       ? "https://api.audius.co/v1/tracks/"+item.audius+"/stream?app_name=RashalFM"
-      : localTrack(item)?.dataset.audio);
+      : localTrack(item)?.dataset.audio || (nativeReady && validVideo(item.video)?"surlo":null));
   }
   function move(step) {
     const available=queue.filter(source);
@@ -164,6 +186,14 @@
       status.textContent='No audio match. Find another recording or choose a file for this session.';
       byId('audioChoices').hidden=false;
       if(dialog.classList.contains('ytMini'))expand();
+      return;
+    }
+    if(url==='surlo'){
+      nativeActive=true;
+      status.textContent='Connecting to Surlo…';
+      send('volume',{value:Number(volume.value)/100});
+      send('repeat',{value:repeat});
+      send('play',{id:item.video,title:item.title,artist:item.artist});
       return;
     }
     status.textContent='Loading audio…';
@@ -204,7 +234,7 @@
     select(active);
   };
   player.onplaying=()=>{
-    if(!active)return;
+    if(!active || nativeActive)return;
     setPlaying(true);
     status.textContent='Audio only · '+(files.has(key(active))?'On this device':isStream(active)?'Audius':'My collection');
     recent=[active,...recent.filter(x=>key(x)!==key(active))].slice(0,30);
@@ -216,6 +246,7 @@
     if(player.duration && !seek.matches(':active'))seek.value=100*player.currentTime/player.duration;
   };
   play.onclick=()=>{
+    if(nativeActive){send(nativePlaying?'pause':'resume');return}
     if(!active && queue.length)return select(queue[0]);
     if(!active)return;
     if(!source(active))return byId('findStream').click();
@@ -223,8 +254,8 @@
   };
   byId('ytPrev').onclick=()=>move(-1);
   byId('ytNext').onclick=()=>move(1);
-  volume.oninput=()=>{player.volume=Number(volume.value)/100;persist()};
-  seek.oninput=()=>{if(player.duration)player.currentTime=player.duration*seek.value/100};
+  volume.oninput=()=>{if(nativeActive)send("volume",{value:Number(volume.value)/100});player.volume=Number(volume.value)/100;persist()};
+  seek.oninput=()=>{if(nativeActive)return send("seek",{value:Number(seek.value)/100});if(player.duration)player.currentTime=player.duration*seek.value/100};
   byId("ytShuffle").onclick = () => {
     shuffle = !shuffle;
     renderQueue();
@@ -232,6 +263,7 @@
   byId("ytRepeat").onclick = () => {
     repeat = !repeat;
     player.loop=repeat;
+    if(nativeActive)send("repeat",{value:repeat});
     renderQueue();
   };
   function enqueue(item) {
@@ -247,7 +279,7 @@
     const title = document.createElement("strong"),
       artist = document.createElement("small");
     title.textContent = item.title;
-    artist.textContent = isStream(item)?'Audius · '+item.artist+' · '+Math.floor(item.duration/60)+':'+String(item.duration%60).padStart(2,'0'):item.artist+(source(item)?' · Audio':' · Add file');
+    artist.textContent = isStream(item)?'Audius · '+item.artist+' · '+Math.floor(item.duration/60)+':'+String(item.duration%60).padStart(2,'0'):item.artist+(source(item)==='surlo'?' · Surlo':source(item)?' · Audio':' · Add file');
     if(isStream(item))wrapper.dataset.provider="audius";
     title.append(artist);
     if (isStream(item)||validVideo(item.video)) {
@@ -549,8 +581,19 @@
     search = controller;
     controller.query = text;
     results.setAttribute("aria-busy", "true");
-    status.textContent = "Searching Audius and YouTube…";
+    status.textContent = nativeReady?"Searching Surlo…":"Searching Audius and YouTube…";
     try {
+      if(nativeReady){
+        const matches=await nativeSearch(text,controller.signal);
+        if(controller.signal.aborted)return;
+        if(matches.length){
+          results.querySelectorAll('.song').forEach(el=>el.remove());
+          results.append(...matches.map((song,i)=>row({...song,saved:Date.now()},i,true)));
+          status.textContent='Surlo · '+matches.length+' results';
+          results.scrollTop=0;
+          return;
+        }
+      }
       const res = await fetch("/api/music?streams=1&q=" + encodeURIComponent(text), {
         signal: AbortSignal.any([
           controller.signal,
@@ -662,6 +705,41 @@
     if (dialog.classList.contains("ytMini")) dialog.close();
     if (active) switchSource(true);
   });
+  if(bridge){
+    let restore=true;
+    window.addEventListener("surlo-state",({detail:d})=>{
+      if(d?.ready){
+        nativeReady=true;
+        byId("onlineBtn").textContent="Surlo";
+        if(!dialog.open)byId("vibeBtn").click();
+        byId("onlineBtn").click();
+        renderQueue();
+        return;
+      }
+      if(!nativeReady || !validVideo(d?.id) || online.hidden || !dialog.open)return;
+      if(!nativeActive && !(restore && !active))return;
+      restore=false;
+      if(!nativeActive || active?.video!==d.id){
+        nativeActive=true;
+        active=enqueue({video:d.id,title:d.title||"Surlo",artist:d.artist||"",saved:Date.now()});
+        nativePlaying=false;
+        renderQueue();
+      }
+      const started=d.playing&&!nativePlaying;
+      nativePlaying=d.playing;
+      setPlaying(d.playing);
+      if(!seek.matches(':active'))seek.value=d.duration?100*d.position/d.duration:0;
+      if(started){
+        recent=[active,...recent.filter(t=>key(t)!==key(active))].slice(0,30);
+        renderQueue();
+      }
+      if(!input.value){
+        status.textContent=d.error?'Surlo couldn’t play this track. Retry or find another recording.':d.playing?'Audio only · Surlo':d.ended?'Queue ended':'Surlo · '+active.title;
+      }
+      byId('audioChoices').hidden=!d.error;
+    });
+    send('hello');
+  }
   const mini = byId("localMini");
   function syncMini() {
     byId("miniTitle").textContent = byId("retroTrackTitle").textContent;

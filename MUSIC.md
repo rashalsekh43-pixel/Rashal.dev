@@ -15,3 +15,9 @@ The existing CONTACT_DB music_limits table and RATE_SALT apply to uncached reque
 ## Online audio
 
 The Online tab requests /api/music with streams=1. Audius results show the uploader, service and duration. The browser plays the public Audius track endpoint directly. Only streamable, ungated results matching the query are listed. Search, artwork and playback depend on provider availability. No audio files are cached by the Pages Function. A track on Audius can be a cover, remix or different recording. YouTube catalog entries remain separate and use matching local audio or a visitor-selected file.
+
+## Android player
+
+The Surlo repository branch rashal-fm-android builds a separate dev.surlo.rashalfm debug app. Its WebView loads this site and exposes a main-frame-only message channel restricted to the production origin. The Surlo tab appears after the Media3 controller connects. Queries go to the Android catalog first, with normal site search as fallback. Local files and Audius use the web player. Other YouTube video IDs are passed to the installed app’s MusicService. Availability depends on the service and the recording. No Android code runs in ordinary browsers.
+
+Native commands are play, pause, resume, stop, volume, repeat and seek. New tracks selected with previous and next come from the UI queue. Surlo can supply further recommendations when a song ends. Android notification controls and web player state are synchronised while the activity is visible.
