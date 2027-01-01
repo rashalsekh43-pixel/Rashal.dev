@@ -506,6 +506,8 @@
   }
   function clearResults() {
     tab="Queue";
+    loading?.controller.abort();
+    loading=null;
     showLibrary(false);
     cancelSearch();
     input.value = "";
@@ -586,7 +588,7 @@
       const res = await fetch("/api/music?q=" + encodeURIComponent(text), {
         signal: AbortSignal.any([
           controller.signal,
-          AbortSignal.timeout(12000),
+          AbortSignal.timeout(18000),
         ]),
       });
       const data = await res.json();
