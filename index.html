@@ -122,7 +122,11 @@
               ◀◀</button
             ><button aria-label="Play track" data-click="retroPlay" id="toggle">
               ▶</button
-            ><button aria-label="Next track" data-click="retroNext">▶▶</button>
+            ><button aria-label="Next track" data-click="retroNext">
+              <svg viewBox="0 0 32 26" aria-hidden="true">
+                <path d="M31 13 16 2v22L31 13M16 13 1 2v22Z" />
+              </svg>
+            </button>
           </div>
           <input aria-label="Seek" id="seek" type="range" value="0" step=".1" />
           <div class="track">
@@ -322,19 +326,42 @@
         <div class="music-info">
           <span id="musicStatus" role="status">Search by title or artist.</span>
         </div>
-        <div id="videoPanel" hidden>
+        <div id="videoPanel">
+          <div id="ytFan" aria-label="YouTube covers" role="group"></div>
           <div id="screen" hidden></div>
           <div id="ytControls">
-            <button id="ytPrev" aria-label="Previous video">◀◀</button>
-            <button id="ytPlay" aria-label="Play">▶</button>
-            <button id="ytNext" aria-label="Next video">▶▶</button>
-            <input
-              type="range"
-              id="ytSeek"
-              aria-label="Seek video"
-              value="0"
-              step="0.1"
-            />
+            <button id="ytPrev" aria-label="Previous video">
+              <svg viewBox="0 0 32 26" aria-hidden="true">
+                <path d="M1 13 16 2v22L1 13M16 13 31 2v22Z" />
+              </svg>
+            </button>
+            <button id="ytPlay" aria-label="Play">
+              <svg viewBox="0 0 32 26" aria-hidden="true">
+                <path d="M7 1L28 13 7 25Z" />
+              </svg>
+            </button>
+            <button id="ytNext" aria-label="Next video">
+              <svg viewBox="0 0 32 26" aria-hidden="true">
+                <path d="M31 13 16 2v22L31 13M16 13 1 2v22Z" />
+              </svg>
+            </button>
+            <div id="ytNow">
+              <b></b><small></small
+              ><input
+                type="range"
+                id="ytSeek"
+                aria-label="Seek video"
+                value="0"
+                step="0.1"
+              />
+            </div>
+            <button
+              id="libraryBtn"
+              aria-expanded="false"
+              aria-controls="ytLibrary"
+            >
+              Library
+            </button>
             <button id="ytExpand" hidden>Expand</button>
           </div>
           <div id="ytOptions">
@@ -346,14 +373,16 @@
             /></label>
           </div>
         </div>
-        <div id="results"></div>
-        <div class="queue-head">
-          <button id="ytQueue">Queue</button>
-          <button id="ytRecent">Recent</button>
-          <button id="ytFaves">Favourites</button>
-          <button id="resetQueue">Reset</button>
+        <div id="ytLibrary" hidden>
+          <div id="results"></div>
+          <div class="queue-head">
+            <button id="ytQueue">Queue</button>
+            <button id="ytRecent">Recent</button>
+            <button id="ytFaves">Favourites</button>
+            <button id="resetQueue">Reset</button>
+          </div>
+          <div id="queue"></div>
         </div>
-        <div id="queue"></div>
       </div>
 
       <div id="collection">

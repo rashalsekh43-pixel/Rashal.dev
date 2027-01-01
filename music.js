@@ -133,15 +133,22 @@
     player = null;
     active = null;
     screen.replaceChildren();
-    screen.hidden = panel.hidden = true;
+    screen.hidden = true;
+    setPlaying(false);
+    seek.value = 0;
   }
   function setPlaying(playing) {
-    play.textContent = playing ? "Ⅱ" : "▶";
+    play
+      .querySelector("path")
+      .setAttribute(
+        "d",
+        playing ? "M6 1h7v24H6zM19 1h7v24h-7z" : "M7 1L28 13 7 25Z",
+      );
     play.ariaLabel = playing ? "Pause" : "Play";
   }
   function move(step) {
     if (!queue.length) return;
-    const i = queue.indexOf(active),
+    const i = queue.indexOf(active || queue[0]),
       n = queue.length;
     const offset =
       shuffle && n > 1 ? 1 + Math.floor(Math.random() * (n - 1)) : step;
@@ -244,6 +251,7 @@
     }
   }
   play.onclick = () => {
+    if (!active && queue.length) return select(queue[0]);
     if (ready)
       player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo();
   };
@@ -291,16 +299,8 @@
       const image = new Image();
       image.alt = "";
       image.loading = "lazy";
-      const artwork = {
-        qVcHlaFZf6A: "lunch",
-        "3beb3HXqCms": "nanchaku",
-        De9VIp37CjY: "hola",
-        "VEQ-XJWiQMM": "11k",
-      }[item.video];
+      image.src = coverUrl(item);
       image.onerror = () => image.replaceWith(document.createTextNode("♫"));
-      image.src = artwork
-        ? "assets/covers/" + artwork + ".webp"
-        : "https://i.ytimg.com/vi/" + item.video + "/mqdefault.jpg";
       choose.append(image);
     }
     choose.append(title);
@@ -341,7 +341,81 @@
     wrapper.append(choose, fav, action);
     return wrapper;
   }
+
+  const shelf = byId("ytLibrary"),
+    library = byId("libraryBtn"),
+    fan = byId("ytFan");
+  function showLibrary(open) {
+    shelf.hidden = !open;
+    library.setAttribute("aria-expanded", open);
+    library.textContent = open ? "Covers" : "Library";
+  }
+  library.onclick = () => showLibrary(shelf.hidden);
+  function coverUrl(item) {
+    if (!validVideo(item.video)) return "assets/favicon.svg";
+    const artwork = {
+      qVcHlaFZf6A: "lunch",
+      "3beb3HXqCms": "nanchaku",
+      De9VIp37CjY: "hola",
+      "VEQ-XJWiQMM": "11k",
+    }[item.video];
+    return artwork
+      ? "assets/covers/" + artwork + ".webp"
+      : "https://i.ytimg.com/vi/" + item.video + "/mqdefault.jpg";
+  }
+  function renderCovers() {
+    const song = active || queue[0];
+    const now = byId("ytNow");
+    now.querySelector("b").textContent = song?.title || "Empty queue";
+    now.querySelector("small").textContent =
+      song?.artist || "Search for a song";
+    online.style.setProperty(
+      "--album",
+      song ? 'url("' + coverUrl(song) + '")' : "none",
+    );
+    play.disabled = !song;
+    seek.disabled = !active;
+    const center = queue.indexOf(song);
+    fan.replaceChildren();
+    for (let pos = -2; pos <= 2; pos++) {
+      if (
+        !song ||
+        (pos === 0 && active) ||
+        Math.abs(pos) > Math.floor(queue.length / 2) ||
+        pos === -queue.length / 2 ||
+        (queue.length === 4 && pos === 2)
+      )
+        continue;
+      const item = queue[(center + pos + queue.length) % queue.length];
+      const card = document.createElement("button"),
+        img = new Image(),
+        title = document.createElement("strong"),
+        artist = document.createElement("span");
+      card.className = "cover";
+      card.dataset.pos = pos;
+      img.alt = "";
+      img.src = coverUrl(item);
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = "assets/favicon.svg";
+      };
+      title.textContent = item.title;
+      artist.textContent = item.artist;
+      card.append(img, title, artist);
+      card.onclick = () => select(item);
+      fan.append(card);
+    }
+  }
+  let start;
+  fan.onpointerdown = (e) => (start = e.clientX);
+  fan.onpointercancel = () => (start = null);
+  fan.onpointerup = (e) => {
+    if (start != null && Math.abs(e.clientX - start) > 40)
+      move(e.clientX < start ? 1 : -1);
+    start = null;
+  };
   function renderQueue() {
+    renderCovers();
     persist();
     byId("ytShuffle").setAttribute("aria-pressed", shuffle);
     byId("ytRepeat").setAttribute("aria-pressed", repeat);
@@ -370,11 +444,13 @@
     results.replaceChildren();
   }
   function clearResults() {
+    showLibrary(false);
     cancelSearch();
     input.value = "";
   }
   const tracks = [...dialog.querySelectorAll(".retro-track")];
   function filterCollection() {
+    showLibrary(!!input.value.trim());
     cancelSearch();
     results.replaceChildren();
     const text = input.value.trim().toLowerCase();
