@@ -57,11 +57,11 @@ if(process.env.CF_PAGES_BRANCH==='music-innertube-check'){
  try{
   await new Promise(r=>setTimeout(r,1200));
   const page=await browser.newPage();
-  page.setDefaultTimeout(6000);
+  page.setDefaultTimeout(12000);
   page.on('pageerror',e=>console.log('Live check JS error',e.message));
   for(const width of [390,1440]){
    await page.setViewportSize({width,height:840});
-   await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+   await page.goto('https://rashal-dev.pages.dev/?verify=91ef41b',{waitUntil:'domcontentloaded'});
    await page.click('#vibeBtn');await page.click('#onlineBtn');
    await page.click('#ytPlay');
    await page.waitForFunction(()=>Number(document.querySelector('#ytSeek').value)>0);
